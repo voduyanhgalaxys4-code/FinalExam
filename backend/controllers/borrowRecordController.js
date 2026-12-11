@@ -1,6 +1,8 @@
 
+const mongoose = require('mongoose');
 const BorrowRecord = require('../models/BorrowRecord');
 const BookCopy = require('../models/BookCopy');
+const User = require('../models/User');
 
 // Lấy danh sách phiếu mượn
 const getBorrowRecords = async (req, res) => {
@@ -11,10 +13,24 @@ const getBorrowRecords = async (req, res) => {
         if (req.user.role === 'reader') {
             filter.userId = req.user.id;
         } else if (req.query.userId) {
+            if (!mongoose.isValidObjectId(req.query.userId)) {
+                return res.status(400).json({
+                    message: 'Invalid user ID.'
+                });
+            }
+
             filter.userId = req.query.userId;
         }
 
         if (req.query.status) {
+            const allowedStatuses = ['active', 'returned'];
+
+            if (!allowedStatuses.includes(req.query.status)) {
+                return res.status(400).json({
+                    message: 'Invalid borrow record status.'
+                });
+            }
+
             filter.status = req.query.status;
         }
 
@@ -39,9 +55,9 @@ const getBorrowRecords = async (req, res) => {
             return data;
         });
 
-        res.status(200).json(result);
+        return res.status(200).json(result);
     } catch (error) {
-        res.status(500).json({
+        return res.status(500).json({
             message: 'Server error.',
             error: error.message
         });
@@ -50,6 +66,8 @@ const getBorrowRecords = async (req, res) => {
 
 // Tạo phiếu mượn
 const createBorrowRecord = async (req, res) => {
+    let reservedCopyId = null;
+
     try {
         const { userId, bookCopyId, dueDate } = req.body;
 
@@ -59,9 +77,37 @@ const createBorrowRecord = async (req, res) => {
             });
         }
 
-        if (new Date(dueDate) <= new Date()) {
+        if (
+            !mongoose.isValidObjectId(userId) ||
+            !mongoose.isValidObjectId(bookCopyId)
+        ) {
             return res.status(400).json({
-                message: 'Due date must be in the future.'
+                message: 'Invalid user ID or book copy ID.'
+            });
+        }
+
+        const parsedDueDate = new Date(dueDate);
+
+        if (
+            Number.isNaN(parsedDueDate.getTime()) ||
+            parsedDueDate <= new Date()
+        ) {
+            return res.status(400).json({
+                message: 'Due date must be a valid future date.'
+            });
+        }
+
+        const user = await User.findById(userId);
+
+        if (!user) {
+            return res.status(404).json({
+                message: 'User not found.'
+            });
+        }
+
+        if (user.role !== 'reader') {
+            return res.status(400).json({
+                message: 'Only reader accounts can borrow books.'
             });
         }
 
@@ -90,28 +136,43 @@ const createBorrowRecord = async (req, res) => {
             });
         }
 
-        try {
-            const record = await BorrowRecord.create({
-                userId,
-                bookCopyId,
-                dueDate,
-                status: 'active'
-            });
+        reservedCopyId = copy._id;
 
-            return res.status(201).json({
-                message: 'Borrow record created successfully.',
-                record
-            });
-        } catch (error) {
-            await BookCopy.updateOne(
-                { _id: copy._id, status: 'borrowed' },
-                { $set: { status: 'available' } }
-            );
+        const record = await BorrowRecord.create({
+            userId,
+            bookCopyId,
+            dueDate: parsedDueDate,
+            status: 'active'
+        });
 
-            throw error;
-        }
+        reservedCopyId = null;
+
+        return res.status(201).json({
+            message: 'Borrow record created successfully.',
+            record
+        });
     } catch (error) {
-        res.status(400).json({
+        // Khôi phục bản sao nếu tạo phiếu mượn thất bại
+        if (reservedCopyId) {
+            try {
+                await BookCopy.updateOne(
+                    {
+                        _id: reservedCopyId,
+                        status: 'borrowed'
+                    },
+                    {
+                        $set: { status: 'available' }
+                    }
+                );
+            } catch (rollbackError) {
+                console.error(
+                    'Unable to restore book copy:',
+                    rollbackError.message
+                );
+            }
+        }
+
+        return res.status(400).json({
             message: 'Unable to create borrow record.',
             error: error.message
         });
@@ -121,7 +182,15 @@ const createBorrowRecord = async (req, res) => {
 // Lấy chi tiết phiếu mượn
 const getBorrowRecordById = async (req, res) => {
     try {
-        const record = await BorrowRecord.findById(req.params.id)
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                message: 'Invalid borrow record ID.'
+            });
+        }
+
+        const record = await BorrowRecord.findById(id)
             .populate('userId', 'name email')
             .populate({
                 path: 'bookCopyId',
@@ -152,10 +221,11 @@ const getBorrowRecordById = async (req, res) => {
             result.status === 'active' &&
             new Date(result.dueDate) < new Date();
 
-        res.status(200).json(result);
+        return res.status(200).json(result);
     } catch (error) {
-        res.status(400).json({
-            message: 'Invalid borrow record ID.'
+        return res.status(500).json({
+            message: 'Server error.',
+            error: error.message
         });
     }
 };
@@ -163,7 +233,15 @@ const getBorrowRecordById = async (req, res) => {
 // Trả sách
 const returnBook = async (req, res) => {
     try {
-        const record = await BorrowRecord.findById(req.params.id);
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                message: 'Invalid borrow record ID.'
+            });
+        }
+
+        const record = await BorrowRecord.findById(id);
 
         if (!record) {
             return res.status(404).json({
@@ -174,6 +252,24 @@ const returnBook = async (req, res) => {
         if (record.status === 'returned') {
             return res.status(409).json({
                 message: 'This book has already been returned.'
+            });
+        }
+
+        // Chỉ đánh dấu trả sách khi bản sao vẫn đang được mượn
+        const updatedCopy = await BookCopy.findOneAndUpdate(
+            {
+                _id: record.bookCopyId,
+                status: 'borrowed'
+            },
+            {
+                $set: { status: 'available' }
+            },
+            { new: true }
+        );
+
+        if (!updatedCopy) {
+            return res.status(409).json({
+                message: 'Book copy is not in borrowed status.'
             });
         }
 
@@ -192,27 +288,28 @@ const returnBook = async (req, res) => {
         );
 
         if (!updatedRecord) {
+            // Khôi phục trạng thái bản sao nếu phiếu không thể cập nhật
+            await BookCopy.updateOne(
+                {
+                    _id: updatedCopy._id,
+                    status: 'available'
+                },
+                {
+                    $set: { status: 'borrowed' }
+                }
+            );
+
             return res.status(409).json({
                 message: 'Borrow record has already been processed.'
             });
         }
 
-        await BookCopy.updateOne(
-            {
-                _id: record.bookCopyId,
-                status: 'borrowed'
-            },
-            {
-                $set: { status: 'available' }
-            }
-        );
-
-        res.status(200).json({
+        return res.status(200).json({
             message: 'Book returned successfully.',
             record: updatedRecord
         });
     } catch (error) {
-        res.status(400).json({
+        return res.status(500).json({
             message: 'Unable to return book.',
             error: error.message
         });
