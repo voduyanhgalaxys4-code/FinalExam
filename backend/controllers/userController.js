@@ -1,4 +1,3 @@
-
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
@@ -6,16 +5,21 @@ const BorrowRecord = require('../models/BorrowRecord');
 const Reservation = require('../models/Reservation');
 const RenewalRequest = require('../models/RenewalRequest');
 
+const allowedRoles = ['admin', 'librarian', 'reader'];
+
 // Lấy danh sách người dùng
 const getUsers = async (req, res) => {
     try {
-        const users = await User.find().select('-password');
+        const users = await User.find()
+            .select('-password')
+            .sort({ createdAt: -1 });
 
         res.status(200).json(users);
     } catch (error) {
+        console.error('Get users error:', error);
+
         res.status(500).json({
-            message: 'Server error.',
-            error: error.message
+            message: 'Unable to retrieve users.'
         });
     }
 };
@@ -32,7 +36,14 @@ const createUser = async (req, res) => {
             address
         } = req.body;
 
-        if (!name || !email || !password) {
+        if (
+            typeof name !== 'string' ||
+            !name.trim() ||
+            typeof email !== 'string' ||
+            !email.trim() ||
+            typeof password !== 'string' ||
+            !password
+        ) {
             return res.status(400).json({
                 message: 'Name, email and password are required.'
             });
@@ -44,16 +55,16 @@ const createUser = async (req, res) => {
             });
         }
 
-        const allowedRoles = ['admin', 'librarian', 'reader'];
-
         if (role && !allowedRoles.includes(role)) {
             return res.status(400).json({
                 message: 'Invalid user role.'
             });
         }
 
+        const normalizedEmail = email.toLowerCase().trim();
+
         const existingUser = await User.findOne({
-            email: email.toLowerCase().trim()
+            email: normalizedEmail
         });
 
         if (existingUser) {
@@ -65,8 +76,8 @@ const createUser = async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const user = await User.create({
-            name,
-            email,
+            name: name.trim(),
+            email: normalizedEmail,
             password: hashedPassword,
             role: role || 'reader',
             phone,
@@ -85,9 +96,22 @@ const createUser = async (req, res) => {
             }
         });
     } catch (error) {
+        console.error('Create user error:', error);
+
+        if (error.code === 11000) {
+            return res.status(409).json({
+                message: 'Email already exists.'
+            });
+        }
+
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({
+                message: 'Invalid user information.'
+            });
+        }
+
         res.status(500).json({
-            message: 'Server error.',
-            error: error.message
+            message: 'Unable to create user.'
         });
     }
 };
@@ -95,7 +119,15 @@ const createUser = async (req, res) => {
 // Lấy chi tiết người dùng
 const getUserById = async (req, res) => {
     try {
-        const user = await User.findById(req.params.id)
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                message: 'Invalid user ID.'
+            });
+        }
+
+        const user = await User.findById(id)
             .select('-password');
 
         if (!user) {
@@ -106,8 +138,10 @@ const getUserById = async (req, res) => {
 
         res.status(200).json(user);
     } catch (error) {
-        res.status(400).json({
-            message: 'Invalid user ID.'
+        console.error('Get user error:', error);
+
+        res.status(500).json({
+            message: 'Unable to retrieve user.'
         });
     }
 };
@@ -115,6 +149,14 @@ const getUserById = async (req, res) => {
 // Cập nhật người dùng
 const updateUser = async (req, res) => {
     try {
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                message: 'Invalid user ID.'
+            });
+        }
+
         const allowedFields = [
             'name',
             'email',
@@ -131,12 +173,41 @@ const updateUser = async (req, res) => {
             }
         }
 
-        if (updateData.email) {
+        if (Object.keys(updateData).length === 0) {
+            return res.status(400).json({
+                message: 'No valid fields provided for update.'
+            });
+        }
+
+        if (
+            updateData.name !== undefined &&
+            (typeof updateData.name !== 'string' ||
+                !updateData.name.trim())
+        ) {
+            return res.status(400).json({
+                message: 'Name must be a non-empty string.'
+            });
+        }
+
+        if (updateData.name !== undefined) {
+            updateData.name = updateData.name.trim();
+        }
+
+        if (updateData.email !== undefined) {
+            if (
+                typeof updateData.email !== 'string' ||
+                !updateData.email.trim()
+            ) {
+                return res.status(400).json({
+                    message: 'Invalid email address.'
+                });
+            }
+
             updateData.email = updateData.email.toLowerCase().trim();
 
             const existingUser = await User.findOne({
                 email: updateData.email,
-                _id: { $ne: req.params.id }
+                _id: { $ne: id }
             });
 
             if (existingUser) {
@@ -146,8 +217,42 @@ const updateUser = async (req, res) => {
             }
         }
 
+        if (
+            updateData.role !== undefined &&
+            !allowedRoles.includes(updateData.role)
+        ) {
+            return res.status(400).json({
+                message: 'Invalid user role.'
+            });
+        }
+
+        const currentUser = await User.findById(id);
+
+        if (!currentUser) {
+            return res.status(404).json({
+                message: 'User not found.'
+            });
+        }
+
+        // Không cho phép hạ quyền Admin cuối cùng
+        if (
+            currentUser.role === 'admin' &&
+            updateData.role &&
+            updateData.role !== 'admin'
+        ) {
+            const adminCount = await User.countDocuments({
+                role: 'admin'
+            });
+
+            if (adminCount <= 1) {
+                return res.status(409).json({
+                    message: 'Cannot demote the last administrator.'
+                });
+            }
+        }
+
         const user = await User.findByIdAndUpdate(
-            req.params.id,
+            id,
             updateData,
             {
                 new: true,
@@ -155,20 +260,27 @@ const updateUser = async (req, res) => {
             }
         ).select('-password');
 
-        if (!user) {
-            return res.status(404).json({
-                message: 'User not found.'
-            });
-        }
-
         res.status(200).json({
             message: 'User updated successfully.',
             user
         });
     } catch (error) {
-        res.status(400).json({
-            message: 'Unable to update user.',
-            error: error.message
+        console.error('Update user error:', error);
+
+        if (error.code === 11000) {
+            return res.status(409).json({
+                message: 'Email already exists.'
+            });
+        }
+
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({
+                message: 'Invalid user information.'
+            });
+        }
+
+        res.status(500).json({
+            message: 'Unable to update user.'
         });
     }
 };
@@ -211,15 +323,9 @@ const deleteUser = async (req, res) => {
             reservations,
             renewalRequests
         ] = await Promise.all([
-            BorrowRecord.countDocuments({
-                userId: id
-            }),
-            Reservation.countDocuments({
-                userId: id
-            }),
-            RenewalRequest.countDocuments({
-                userId: id
-            })
+            BorrowRecord.countDocuments({ userId: id }),
+            Reservation.countDocuments({ userId: id }),
+            RenewalRequest.countDocuments({ userId: id })
         ]);
 
         if (
@@ -239,13 +345,14 @@ const deleteUser = async (req, res) => {
 
         await User.findByIdAndDelete(id);
 
-        return res.status(200).json({
+        res.status(200).json({
             message: 'User deleted successfully.'
         });
     } catch (error) {
-        return res.status(500).json({
-            message: 'Unable to delete user.',
-            error: error.message
+        console.error('Delete user error:', error);
+
+        res.status(500).json({
+            message: 'Unable to delete user.'
         });
     }
 };
