@@ -1,444 +1,657 @@
-# DOC.md – LIBRARY SERVICE
+# DOC.md – TÀI LIỆU DỰ ÁN LIBRARY SERVICE
 
-## 1. GIỚI THIỆU ĐỀ TÀI
+## 1. Thông tin sinh viên
 
-### 1.1. Tên đề tài
+- Họ và tên: Võ Duy Anh
+- Lớp: CNTT18A
+- Mã sinh viên: CDCNTT18A04
+- Tên dự án: Library Service – Hệ thống quản lý thư viện
 
-**Library Service – Hệ thống quản lý thư viện**
+## 2. Giới thiệu dự án
 
-### 1.2. Mô tả đề tài
+Library Service là hệ thống quản lý thư viện gồm ba thành phần:
 
-Library Service là ứng dụng hỗ trợ quản lý hoạt động của một thư viện. Hệ thống giúp nhân viên quản lý sách, bản sách, độc giả, việc mượn và trả sách. Độc giả có thể sử dụng ứng dụng Android để tìm kiếm sách, đặt trước sách, xem sách đang mượn và gửi yêu cầu gia hạn.
+- Backend: cung cấp REST API và xử lý nghiệp vụ.
+- Website: giao diện quản lý dành cho Admin và Librarian.
+- Mobile: ứng dụng React Native dành cho Reader.
 
-Hệ thống gồm ba phần:
+Các thành phần sử dụng chung một Backend và cơ sở dữ liệu MongoDB.
 
-- **Website:** Dành cho quản trị viên và nhân viên thư viện quản lý hoạt động.
-- **Android:** Dành cho độc giả sử dụng các chức năng của thư viện.
-- **Backend:** Sử dụng NodeJS, ExpressJS và MongoDB để xử lý và lưu trữ dữ liệu.
+### Mục tiêu
 
-Website và Android cùng sử dụng một Backend thông qua REST API. Hai ứng dụng không kết nối trực tiếp đến MongoDB.
+- Quản lý sách và các bản sao sách.
+- Quản lý người dùng và phân quyền.
+- Theo dõi quá trình mượn và trả sách.
+- Quản lý yêu cầu đặt trước sách.
+- Quản lý yêu cầu gia hạn thời hạn mượn.
+- Cho phép người đọc tra cứu và theo dõi thông tin trên Mobile.
 
-### 1.3. Mục tiêu
+## 3. Công nghệ sử dụng
 
-- Quản lý thông tin sách và các bản sách trong thư viện.
-- Quản lý thông tin độc giả.
-- Theo dõi việc mượn và trả sách.
-- Hỗ trợ độc giả tìm kiếm và đặt trước sách.
-- Hỗ trợ độc giả gửi yêu cầu gia hạn thời gian mượn.
-- Đồng bộ dữ liệu giữa Website và Android.
-
-## 2. ĐỐI TƯỢNG SỬ DỤNG
-
-Hệ thống có ba loại tài khoản:
-
-| Vai trò | Chức năng |
+| Thành phần | Công nghệ |
 |---|---|
-| Admin | Quản lý tài khoản và toàn bộ hệ thống |
-| Librarian | Quản lý sách, bản sách, độc giả, mượn/trả và xử lý yêu cầu |
-| Reader | Tìm kiếm sách, đặt trước, xem sách đang mượn và yêu cầu gia hạn |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, bcryptjs |
+| Website | HTML, CSS, JavaScript |
+| Mobile | React Native, Expo |
+| Navigation | React Navigation |
+| Lưu phiên đăng nhập | AsyncStorage |
+| Quản lý mã nguồn | Git, GitHub |
 
-Mỗi tài khoản chỉ được sử dụng những chức năng phù hợp với quyền của mình.
+## 4. Đối tượng sử dụng và phân quyền
 
-## 3. PHÂN TÍCH CHỨC NĂNG
+Hệ thống có ba vai trò:
 
-### 3.1. Website
+| Vai trò | Quyền hạn |
+|---|---|
+| Admin | Quản lý người dùng, sách, bản sao sách và các nghiệp vụ thư viện |
+| Librarian | Quản lý sách, bản sao, mượn trả, đặt trước và gia hạn |
+| Reader | Tra cứu sách, đặt trước, xem lịch sử mượn và gửi yêu cầu gia hạn |
 
-Website dành cho Admin và Librarian, gồm các chức năng:
+### Phân quyền theo chức năng
 
-1. Đăng nhập.
-2. Dashboard hiển thị thông tin tổng quan của thư viện.
-3. Quản lý sách: xem, thêm, sửa, xóa và tìm kiếm sách.
-4. Quản lý bản sách: xem và cập nhật tình trạng từng bản sách.
-5. Quản lý độc giả: xem, thêm, sửa và cập nhật thông tin độc giả.
-6. Quản lý mượn sách: lập và xem phiếu mượn.
-7. Quản lý trả sách: xác nhận trả sách và cập nhật tình trạng bản sách.
-8. Quản lý đặt trước: xem và xử lý yêu cầu đặt trước.
-9. Quản lý gia hạn: xem và chấp nhận hoặc từ chối yêu cầu gia hạn.
+- Sách: cả ba vai trò được xem; Admin và Librarian được thêm, sửa; Admin được xóa.
+- Bản sao sách: cả ba vai trò được xem; Admin và Librarian được thêm, sửa.
+- Phiếu mượn: người đọc chỉ xem dữ liệu của mình; nhân viên thư viện quản lý mượn và trả.
+- Đặt trước: Reader gửi và hủy yêu cầu của mình; nhân viên xử lý yêu cầu.
+- Gia hạn: Reader gửi yêu cầu; Admin và Librarian phê duyệt hoặc từ chối.
+- Dashboard: Admin và Librarian.
+- Người dùng: Admin quản lý; Admin và Librarian được xem danh sách, chi tiết theo quyền.
 
-### 3.2. Android
+## 5. Chức năng hệ thống
 
-Ứng dụng Android dành cho độc giả, gồm các chức năng:
+### 5.1. Website quản lý thư viện
 
-1. Đăng nhập.
-2. Trang chủ.
-3. Xem danh sách sách.
-4. Tìm kiếm sách.
-5. Xem thông tin chi tiết sách.
-6. Đặt trước sách.
-7. Xem danh sách sách đang mượn và hạn trả.
-8. Xem lịch sử mượn/trả.
-9. Gửi yêu cầu gia hạn.
-10. Xem thông tin tài khoản.
+Website có các trang:
 
-Ứng dụng sử dụng AsyncStorage để lưu thông tin đăng nhập cần thiết, giúp duy trì phiên đăng nhập của người dùng.
+| Trang | Chức năng |
+|---|---|
+| Đăng nhập | Xác thực tài khoản nhân viên |
+| Dashboard | Hiển thị thông tin tổng quan |
+| Quản lý sách | Xem, thêm, sửa, xóa sách theo quyền |
+| Quản lý bản sao | Theo dõi mã bản sao và trạng thái |
+| Quản lý độc giả | Xem và quản lý thông tin người dùng theo quyền |
+| Quản lý mượn trả | Theo dõi phiếu mượn và xử lý trả sách |
+| Quản lý đặt trước | Xử lý yêu cầu đặt trước |
+| Quản lý gia hạn | Phê duyệt hoặc từ chối yêu cầu gia hạn |
 
-## 4. QUY TRÌNH HOẠT ĐỘNG
+Giao diện sử dụng HTML, CSS và JavaScript, có thiết kế tối màu kết hợp màu vàng và hỗ trợ bố cục responsive.
 
-### 4.1. Đăng nhập
+### 5.2. Ứng dụng Mobile
+
+Ứng dụng được xây dựng bằng React Native và Expo.
+
+Các màn hình:
+
+| Màn hình | Chức năng |
+|---|---|
+| LoginScreen | Đăng nhập tài khoản Reader |
+| HomeScreen | Trang chủ |
+| BooksScreen | Danh sách và tìm kiếm sách |
+| BookDetailScreen | Chi tiết sách và đặt trước |
+| MyBorrowsScreen | Theo dõi sách đang mượn và lịch sử mượn |
+| MyReservationsScreen | Theo dõi và hủy yêu cầu đặt trước |
+| ProfileScreen | Xem thông tin tài khoản |
+
+Các thành phần dùng chung:
+
+- CustomButton: nút thao tác.
+- CustomInput: ô nhập dữ liệu.
+- AuthContext: quản lý trạng thái đăng nhập.
+- AppNavigator: điều hướng giữa các màn hình.
+- api.js: giao tiếp với Backend.
+- theme.js: cấu hình giao diện.
+
+Ứng dụng sử dụng AsyncStorage để lưu phiên đăng nhập và JWT.
+
+Mobile đã được chạy và kiểm thử trên Expo Web. APK Android chưa được build.
+
+## 6. Quy trình nghiệp vụ
+
+### 6.1. Đăng nhập
 
 1. Người dùng nhập email và mật khẩu.
-2. Ứng dụng gửi thông tin đăng nhập đến Backend.
+2. Website hoặc Mobile gửi thông tin đến API đăng nhập.
 3. Backend kiểm tra tài khoản và mật khẩu.
-4. Nếu thông tin hợp lệ, Backend trả về JWT.
-5. Người dùng truy cập các chức năng theo quyền tài khoản.
+4. Backend trả về JWT và thông tin người dùng.
+5. Ứng dụng lưu thông tin phiên đăng nhập và sử dụng JWT khi gọi API.
 
-### 4.2. Quản lý sách
+### 6.2. Quản lý sách
 
-1. Nhân viên đăng nhập Website.
-2. Chọn chức năng quản lý sách.
-3. Nhân viên thêm, sửa, xóa hoặc tìm kiếm thông tin sách.
-4. Backend kiểm tra dữ liệu và xử lý yêu cầu.
-5. MongoDB lưu thông tin mới.
-6. Android có thể lấy dữ liệu sách mới thông qua API.
+1. Nhân viên thêm thông tin sách.
+2. Backend lưu thông tin vào MongoDB.
+3. Nhân viên tạo các bản sao sách với mã bản sao riêng.
+4. Hệ thống cập nhật trạng thái bản sao theo nghiệp vụ.
 
-### 4.3. Đặt trước sách
+### 6.3. Đặt trước sách
 
-1. Độc giả đăng nhập ứng dụng Android.
-2. Tìm kiếm và chọn sách muốn đặt trước.
-3. Gửi yêu cầu đặt trước.
-4. Backend kiểm tra thông tin và lưu yêu cầu.
-5. Nhân viên xem yêu cầu trên Website.
-6. Nhân viên chấp nhận hoặc từ chối yêu cầu.
-7. Khi giao sách cho độc giả, nhân viên lập phiếu mượn.
+1. Reader tìm kiếm sách trên Mobile.
+2. Reader gửi yêu cầu đặt trước.
+3. Backend kiểm tra điều kiện đặt trước.
+4. Yêu cầu được lưu với trạng thái phù hợp.
+5. Reader theo dõi hoặc hủy yêu cầu của mình.
+6. Nhân viên xử lý yêu cầu.
+7. Khi yêu cầu được hoàn tất và sách được giao, hệ thống tạo phiếu mượn.
 
-Đặt trước sách không đồng nghĩa với việc đã mượn sách. Phiếu mượn chỉ được tạo khi nhân viên thực hiện việc giao sách.
+Đặt trước và mượn sách là hai nghiệp vụ riêng biệt.
 
-### 4.4. Mượn và trả sách
+### 6.4. Mượn và trả sách
 
-1. Nhân viên chọn độc giả và bản sách cần cho mượn.
-2. Hệ thống kiểm tra bản sách có thể cho mượn hay không.
-3. Backend tạo phiếu mượn và cập nhật tình trạng bản sách.
-4. Khi độc giả trả sách, nhân viên xác nhận trả.
-5. Backend cập nhật ngày trả, trạng thái phiếu mượn và tình trạng bản sách.
+1. Nhân viên thực hiện nghiệp vụ mượn sách.
+2. Backend tạo phiếu mượn và cập nhật trạng thái bản sao.
+3. Reader theo dõi ngày mượn và hạn trả.
+4. Khi trả sách, nhân viên cập nhật phiếu mượn.
+5. Backend cập nhật ngày trả, trạng thái phiếu và trạng thái bản sao.
 
-### 4.5. Gia hạn sách
+### 6.5. Gia hạn sách
 
-1. Độc giả vào danh sách sách đang mượn.
-2. Chọn phiếu mượn muốn gia hạn.
-3. Gửi yêu cầu gia hạn.
-4. Nhân viên xem yêu cầu trên Website.
-5. Nhân viên chấp nhận hoặc từ chối.
-6. Nếu được chấp nhận, Backend cập nhật hạn trả mới.
+1. Reader chọn phiếu mượn và gửi ngày trả mới đề xuất.
+2. Backend lưu yêu cầu gia hạn.
+3. Nhân viên xem và xử lý yêu cầu.
+4. Nếu được duyệt, hạn trả của phiếu mượn được cập nhật.
+5. Nếu bị từ chối, hạn trả hiện tại được giữ nguyên.
 
-## 5. THIẾT KẾ CƠ SỞ DỮ LIỆU MONGODB
+## 7. Thiết kế cơ sở dữ liệu MongoDB
 
-Hệ thống sử dụng MongoDB để lưu trữ dữ liệu. Các collection chính gồm:
+Tên database: `library_service`
 
-### 5.1. Collection users
+Hệ thống có 6 collection tương ứng với 6 Mongoose Model.
 
-Lưu thông tin tài khoản của người sử dụng hệ thống.
+### 7.1. Collection users – Người dùng
+
+Model: `User.js`
 
 | Trường | Kiểu dữ liệu | Mô tả |
 |---|---|---|
-| _id | ObjectId | Mã tài khoản |
-| name | String | Họ tên |
-| email | String | Email đăng nhập |
-| password | String | Mật khẩu đã mã hóa |
-| role | String | Vai trò: admin, librarian, reader |
+| name | String | Họ tên, bắt buộc |
+| email | String | Email, duy nhất, bắt buộc |
+| password | String | Mật khẩu đã được xử lý bảo mật |
+| role | String | admin, librarian hoặc reader |
 | phone | String | Số điện thoại |
 | address | String | Địa chỉ |
 | createdAt | Date | Ngày tạo |
+| updatedAt | Date | Ngày cập nhật |
 
-### 5.2. Collection books
+Email được chuẩn hóa chữ thường và kiểm tra định dạng.
 
-Lưu thông tin đầu sách.
+### 7.2. Collection books – Sách
+
+Model: `Book.js`
 
 | Trường | Kiểu dữ liệu | Mô tả |
 |---|---|---|
-| _id | ObjectId | Mã sách |
-| title | String | Tên sách |
-| author | String | Tác giả |
-| category | String | Thể loại |
+| title | String | Tên sách, bắt buộc |
+| author | String | Tác giả, bắt buộc |
+| category | String | Thể loại, bắt buộc |
 | publisher | String | Nhà xuất bản |
 | publishYear | Number | Năm xuất bản |
 | description | String | Mô tả sách |
-| coverImage | String | Ảnh bìa |
+| coverImage | String | Đường dẫn ảnh bìa |
+| createdAt | Date | Ngày tạo |
+| updatedAt | Date | Ngày cập nhật |
 
-### 5.3. Collection bookCopies
+### 7.3. Collection bookcopies – Bản sao sách
 
-Lưu thông tin từng bản sách thuộc một đầu sách.
+Model: `BookCopy.js`
 
 | Trường | Kiểu dữ liệu | Mô tả |
 |---|---|---|
-| _id | ObjectId | Mã bản sách |
-| bookId | ObjectId | Mã đầu sách |
-| copyCode | String | Mã bản sách |
-| status | String | Tình trạng bản sách |
+| bookId | ObjectId | Tham chiếu Book |
+| copyCode | String | Mã bản sao, duy nhất |
+| status | String | Trạng thái bản sao |
 | createdAt | Date | Ngày tạo |
+| updatedAt | Date | Ngày cập nhật |
 
-Các trạng thái bản sách:
+Các trạng thái:
 
-- available: Có thể cho mượn.
-- reserved: Đang được giữ cho yêu cầu đặt trước.
+- available: Có sẵn.
+- reserved: Được đặt trước.
 - borrowed: Đang được mượn.
 - maintenance: Đang bảo trì.
 - lost: Bị mất.
 
-### 5.4. Collection borrowRecords
+### 7.4. Collection borrowrecords – Phiếu mượn
 
-Lưu thông tin mượn và trả sách.
+Model: `BorrowRecord.js`
 
 | Trường | Kiểu dữ liệu | Mô tả |
 |---|---|---|
-| _id | ObjectId | Mã phiếu mượn |
-| userId | ObjectId | Mã độc giả |
-| bookCopyId | ObjectId | Mã bản sách |
+| userId | ObjectId | Tham chiếu User |
+| bookCopyId | ObjectId | Tham chiếu BookCopy |
 | borrowDate | Date | Ngày mượn |
 | dueDate | Date | Hạn trả |
-| returnDate | Date | Ngày trả |
-| status | String | Trạng thái phiếu mượn |
+| returnDate | Date | Ngày trả, mặc định null |
+| status | String | active hoặc returned |
+| createdAt | Date | Ngày tạo |
+| updatedAt | Date | Ngày cập nhật |
 
-Trạng thái lưu trữ gồm active và returned. Phiếu mượn quá hạn được xác định dựa vào hạn trả và ngày hiện tại.
+Hạn trả phải sau ngày mượn. Ngày trả không được trước ngày mượn.
 
-### 5.5. Collection reservations
+### 7.5. Collection reservations – Đặt trước
 
-Lưu thông tin yêu cầu đặt trước sách.
-
-| Trường | Kiểu dữ liệu | Mô tả |
-|---|---|---|
-| _id | ObjectId | Mã đặt trước |
-| userId | ObjectId | Mã độc giả |
-| bookId | ObjectId | Mã đầu sách |
-| status | String | Trạng thái yêu cầu |
-| createdAt | Date | Ngày đặt |
-| processedAt | Date | Ngày xử lý |
-
-Các trạng thái gồm pending, approved, rejected, cancelled, fulfilled.
-
-### 5.6. Collection renewalRequests
-
-Lưu thông tin yêu cầu gia hạn.
+Model: `Reservation.js`
 
 | Trường | Kiểu dữ liệu | Mô tả |
 |---|---|---|
-| _id | ObjectId | Mã yêu cầu |
-| borrowRecordId | ObjectId | Mã phiếu mượn |
-| userId | ObjectId | Mã độc giả |
-| requestedDueDate | Date | Hạn trả mong muốn |
+| userId | ObjectId | Tham chiếu User |
+| bookId | ObjectId | Tham chiếu Book |
+| bookCopyId | ObjectId | Tham chiếu BookCopy, mặc định null |
+| status | String | Trạng thái đặt trước |
+| processedAt | Date | Thời điểm xử lý |
+| createdAt | Date | Ngày tạo |
+| updatedAt | Date | Ngày cập nhật |
+
+Các trạng thái:
+
+- pending
+- approved
+- rejected
+- cancelled
+- fulfilled
+
+### 7.6. Collection renewalrequests – Yêu cầu gia hạn
+
+Model: `RenewalRequest.js`
+
+| Trường | Kiểu dữ liệu | Mô tả |
+|---|---|---|
+| borrowRecordId | ObjectId | Tham chiếu BorrowRecord |
+| userId | ObjectId | Tham chiếu User |
+| requestedDueDate | Date | Hạn trả mới đề xuất |
 | status | String | Trạng thái yêu cầu |
-| createdAt | Date | Ngày gửi yêu cầu |
-| processedAt | Date | Ngày xử lý |
+| processedAt | Date | Thời điểm xử lý |
+| createdAt | Date | Ngày tạo |
+| updatedAt | Date | Ngày cập nhật |
 
-Các trạng thái gồm pending, approved, rejected, cancelled.
+Các trạng thái:
 
-### 5.7. Quan hệ giữa các collection
+- pending
+- processing
+- approved
+- rejected
+- cancelled
 
-- Một đầu sách có thể có nhiều bản sách.
-- Một độc giả có thể có nhiều phiếu mượn.
-- Một bản sách có thể xuất hiện trong nhiều phiếu mượn ở những thời điểm khác nhau.
-- Một độc giả có thể gửi nhiều yêu cầu đặt trước.
-- Một phiếu mượn có thể có các yêu cầu gia hạn.
+### 7.7. Quan hệ giữa các collection
 
-Các trường userId, bookId, bookCopyId và borrowRecordId được sử dụng để liên kết dữ liệu giữa các collection.
+- User – BorrowRecord: một người dùng có thể có nhiều phiếu mượn.
+- User – Reservation: một người dùng có thể có nhiều yêu cầu đặt trước.
+- User – RenewalRequest: một người dùng có thể có nhiều yêu cầu gia hạn.
+- Book – BookCopy: một sách có thể có nhiều bản sao.
+- Book – Reservation: một sách có thể có nhiều yêu cầu đặt trước.
+- BookCopy – BorrowRecord: bản sao sách được liên kết với các phiếu mượn.
+- BookCopy – Reservation: yêu cầu đặt trước có thể được gắn với bản sao sách.
+- BorrowRecord – RenewalRequest: một phiếu mượn có thể có các yêu cầu gia hạn.
 
-## 6. THIẾT KẾ BACKEND VÀ REST API
+## 8. Kiến trúc hệ thống
 
-### 6.1. Công nghệ sử dụng
+### 8.1. Kiến trúc tổng thể
 
-- NodeJS: Môi trường chạy JavaScript phía máy chủ.
-- ExpressJS: Xây dựng Backend và REST API.
-- MongoDB: Lưu trữ dữ liệu.
-- Mongoose: Kết nối và thao tác với MongoDB.
-- bcrypt: Mã hóa mật khẩu.
-- JSON Web Token (JWT): Xác thực người dùng.
-
-### 6.2. Danh sách API dự kiến
-
-**Nhóm đăng nhập và tài khoản**
-
-| STT | Method | Endpoint | Chức năng |
-|---|---|---|---|
-| 1 | POST | /api/auth/login | Đăng nhập |
-| 2 | GET | /api/auth/me | Lấy thông tin tài khoản hiện tại |
-| 3 | GET | /api/users | Lấy danh sách tài khoản |
-| 4 | POST | /api/users | Tạo tài khoản |
-| 5 | GET | /api/users/:id | Xem tài khoản |
-| 6 | PUT | /api/users/:id | Cập nhật tài khoản |
-| 7 | DELETE | /api/users/:id | Xóa tài khoản |
-
-**Nhóm quản lý sách**
-
-| STT | Method | Endpoint | Chức năng |
-|---|---|---|---|
-| 8 | GET | /api/books | Lấy danh sách và tìm kiếm sách |
-| 9 | POST | /api/books | Thêm sách |
-| 10 | GET | /api/books/:id | Xem chi tiết sách |
-| 11 | PUT | /api/books/:id | Cập nhật sách |
-| 12 | DELETE | /api/books/:id | Xóa sách |
-| 13 | GET | /api/book-copies | Lấy danh sách bản sách |
-| 14 | POST | /api/book-copies | Thêm bản sách |
-| 15 | PUT | /api/book-copies/:id | Cập nhật bản sách |
-
-**Nhóm mượn và trả sách**
-
-| STT | Method | Endpoint | Chức năng |
-|---|---|---|---|
-| 16 | GET | /api/borrow-records | Lấy danh sách phiếu mượn |
-| 17 | POST | /api/borrow-records | Tạo phiếu mượn |
-| 18 | GET | /api/borrow-records/:id | Xem chi tiết phiếu mượn |
-| 19 | PUT | /api/borrow-records/:id/return | Xác nhận trả sách |
-
-**Nhóm đặt trước sách**
-
-| STT | Method | Endpoint | Chức năng |
-|---|---|---|---|
-| 20 | GET | /api/reservations | Lấy danh sách đặt trước |
-| 21 | POST | /api/reservations | Tạo yêu cầu đặt trước |
-| 22 | PUT | /api/reservations/:id | Xử lý yêu cầu đặt trước |
-
-**Nhóm gia hạn**
-
-| STT | Method | Endpoint | Chức năng |
-|---|---|---|---|
-| 23 | GET | /api/renewals | Lấy danh sách yêu cầu gia hạn |
-| 24 | POST | /api/renewals | Gửi yêu cầu gia hạn |
-| 25 | PUT | /api/renewals/:id | Xử lý yêu cầu gia hạn |
-
-**Nhóm Dashboard**
-
-| STT | Method | Endpoint | Chức năng |
-|---|---|---|---|
-| 26 | GET | /api/dashboard | Lấy dữ liệu thống kê thư viện |
-
-Danh sách trên có 26 cặp HTTP method và endpoint dự kiến. Các API sẽ được xây dựng và kiểm thử trong quá trình thực hiện.
-
-### 6.3. Xử lý API
-
-Backend sẽ thực hiện:
-
-- Kiểm tra dữ liệu đầu vào.
-- Kiểm tra ID trước khi truy vấn dữ liệu.
-- Trả về dữ liệu theo định dạng JSON.
-- Sử dụng HTTP status phù hợp.
-- Xử lý lỗi khi dữ liệu không hợp lệ hoặc không tìm thấy.
-- Kiểm tra JWT và quyền truy cập.
-- Kiểm tra quyền sở hữu dữ liệu của độc giả trước khi xem hoặc thao tác với phiếu mượn và yêu cầu của mình.
-
-## 7. THIẾT KẾ GIAO DIỆN
-
-### 7.1. Website
-
-Website dự kiến có các trang:
-
-1. Trang đăng nhập.
-2. Trang Dashboard.
-3. Trang quản lý sách và bản sách.
-4. Trang quản lý độc giả.
-5. Trang quản lý mượn và trả sách.
-6. Trang quản lý đặt trước và gia hạn.
-
-### 7.2. Android
-
-Ứng dụng Android dự kiến có các màn hình:
-
-1. Màn hình đăng nhập.
-2. Màn hình trang chủ.
-3. Màn hình danh sách và tìm kiếm sách.
-4. Màn hình chi tiết sách.
-5. Màn hình sách đang mượn.
-6. Màn hình lịch sử mượn/trả.
-7. Màn hình đặt trước và yêu cầu gia hạn.
-8. Màn hình tài khoản.
-
-Ứng dụng sử dụng React Native và Expo, có điều hướng giữa các màn hình. Các màn hình sử dụng components, props, state, hooks và services để gọi API.
-
-## 8. KIẾN TRÚC HỆ THỐNG
-
-### 8.1. Sơ đồ hoạt động
+Website và Mobile đều giao tiếp với Backend thông qua REST API.
 
 ```text
-       WEBSITE
-           |
-           | REST API
-           |
-       BACKEND
-       NodeJS
-       ExpressJS
-           |
-           | MVC
-           |
-        MODEL
-           |
-           |
-        MONGODB
-
-
-       ANDROID
-    React Native
-       Expo
-           |
-           | REST API
-           |
-       BACKEND
++----------------------+       +----------------------+
+|       WEBSITE        |       |        MOBILE        |
+| HTML / CSS / JS      |       | React Native / Expo  |
++----------+-----------+       +----------+-----------+
+           |                              |
+           +--------------+---------------+
+                          |
+                          | HTTP / JSON / JWT
+                          |
+                 +--------v---------+
+                 |     BACKEND      |
+                 |   Node.js        |
+                 |   Express.js     |
+                 +--------+---------+
+                          |
+                 +--------v---------+
+                 |   CONTROLLERS    |
+                 | Xử lý nghiệp vụ  |
+                 +--------+---------+
+                          |
+                 +--------v---------+
+                 |      MODELS      |
+                 |     Mongoose     |
+                 +--------+---------+
+                          |
+                 +--------v---------+
+                 |     MONGODB      |
+                 | library_service  |
+                 +------------------+
 ```
 
-### 8.2. Cấu trúc Backend dự kiến
+### 8.2. Backend MVC
+
+- Models: định nghĩa cấu trúc dữ liệu MongoDB.
+- Controllers: xử lý nghiệp vụ và trả kết quả.
+- Routes: khai báo các API.
+- Middleware: xác thực JWT và kiểm tra quyền.
+- Config: cấu hình kết nối MongoDB.
+- Scripts: công cụ khởi tạo tài khoản quản trị.
+
+### 8.3. Xác thực và bảo mật
+
+- Mật khẩu được xử lý bằng bcryptjs.
+- JWT dùng để xác thực yêu cầu.
+- Middleware kiểm tra token và vai trò.
+- API kiểm soát quyền truy cập dữ liệu theo người dùng.
+- Backend xử lý lỗi và trả mã trạng thái HTTP phù hợp.
+
+## 9. Danh sách REST API
+
+API Base URL:
+
+`http://localhost:5000/api`
+
+Các API cần JWT được gửi kèm header:
+
+`Authorization: Bearer <token>`
+
+### 9.1. Authentication
+
+| Method | Endpoint | Chức năng |
+|---|---|---|
+| POST | /auth/login | Đăng nhập |
+| GET | /auth/me | Lấy thông tin tài khoản hiện tại |
+
+### 9.2. Users
+
+| Method | Endpoint | Chức năng |
+|---|---|---|
+| GET | /users | Danh sách người dùng |
+| POST | /users | Tạo người dùng |
+| GET | /users/:id | Chi tiết người dùng |
+| PUT | /users/:id | Cập nhật người dùng |
+| DELETE | /users/:id | Xóa người dùng |
+
+### 9.3. Books
+
+| Method | Endpoint | Chức năng |
+|---|---|---|
+| GET | /books | Danh sách và tìm kiếm sách |
+| GET | /books/:id | Chi tiết sách |
+| POST | /books | Thêm sách |
+| PUT | /books/:id | Cập nhật sách |
+| DELETE | /books/:id | Xóa sách |
+
+### 9.4. Book Copies
+
+| Method | Endpoint | Chức năng |
+|---|---|---|
+| GET | /book-copies | Danh sách bản sao |
+| POST | /book-copies | Thêm bản sao |
+| PUT | /book-copies/:id | Cập nhật bản sao |
+
+### 9.5. Borrow Records
+
+| Method | Endpoint | Chức năng |
+|---|---|---|
+| GET | /borrow-records | Danh sách phiếu mượn |
+| GET | /borrow-records/:id | Chi tiết phiếu mượn |
+| POST | /borrow-records | Tạo phiếu mượn |
+| PUT | /borrow-records/:id/return | Xử lý trả sách |
+
+### 9.6. Reservations
+
+| Method | Endpoint | Chức năng |
+|---|---|---|
+| GET | /reservations | Danh sách đặt trước |
+| POST | /reservations | Tạo yêu cầu đặt trước |
+| PUT | /reservations/:id | Cập nhật hoặc xử lý yêu cầu |
+
+### 9.7. Renewals
+
+| Method | Endpoint | Chức năng |
+|---|---|---|
+| GET | /renewals | Danh sách yêu cầu gia hạn |
+| POST | /renewals | Gửi yêu cầu gia hạn |
+| PUT | /renewals/:id | Xử lý yêu cầu gia hạn |
+
+### 9.8. Dashboard
+
+| Method | Endpoint | Chức năng |
+|---|---|---|
+| GET | /dashboard | Thống kê tổng quan |
+
+Tổng số API: **26 endpoint**.
+
+## 10. Cấu trúc thư mục dự án
 
 ```text
-backend/
-├── config/
-├── controllers/
-├── middleware/
-├── models/
-├── routes/
-├── .env
-├── package.json
-└── server.js
+FinalExam/
+│
+├── backend/
+│   ├── config/
+│   │   └── db.js
+│   ├── controllers/
+│   │   ├── authController.js
+│   │   ├── bookController.js
+│   │   ├── bookCopyController.js
+│   │   ├── borrowRecordController.js
+│   │   ├── dashboardController.js
+│   │   ├── renewalController.js
+│   │   ├── reservationController.js
+│   │   └── userController.js
+│   ├── middleware/
+│   │   ├── authMiddleware.js
+│   │   └── roleMiddleware.js
+│   ├── models/
+│   │   ├── Book.js
+│   │   ├── BookCopy.js
+│   │   ├── BorrowRecord.js
+│   │   ├── RenewalRequest.js
+│   │   ├── Reservation.js
+│   │   └── User.js
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── bookCopyRoutes.js
+│   │   ├── bookRoutes.js
+│   │   ├── borrowRecordRoutes.js
+│   │   ├── dashboardRoutes.js
+│   │   ├── renewalRoutes.js
+│   │   ├── reservationRoutes.js
+│   │   └── userRoutes.js
+│   ├── scripts/
+│   │   └── seedAdmin.js
+│   ├── package.json
+│   └── server.js
+│
+├── website/
+│   ├── css/
+│   │   ├── dashboard.css
+│   │   ├── management.css
+│   │   └── style.css
+│   ├── js/
+│   │   ├── api.js
+│   │   ├── auth.js
+│   │   ├── books.js
+│   │   ├── borrow-records.js
+│   │   ├── copies.js
+│   │   ├── dashboard.js
+│   │   ├── management-common.js
+│   │   ├── readers.js
+│   │   ├── renewals.js
+│   │   └── reservations.js
+│   ├── pages/
+│   │   ├── books.html
+│   │   ├── borrow-records.html
+│   │   ├── copies.html
+│   │   ├── dashboard.html
+│   │   ├── readers.html
+│   │   ├── renewals.html
+│   │   └── reservations.html
+│   └── index.html
+│
+├── mobile/
+│   ├── components/
+│   │   ├── CustomButton.js
+│   │   └── CustomInput.js
+│   ├── constants/
+│   │   └── theme.js
+│   ├── context/
+│   │   └── AuthContext.js
+│   ├── navigation/
+│   │   └── AppNavigator.js
+│   ├── screens/
+│   │   ├── BookDetailScreen.js
+│   │   ├── BooksScreen.js
+│   │   ├── HomeScreen.js
+│   │   ├── LoginScreen.js
+│   │   ├── MyBorrowsScreen.js
+│   │   ├── MyReservationsScreen.js
+│   │   └── ProfileScreen.js
+│   ├── services/
+│   │   └── api.js
+│   ├── App.js
+│   ├── app.json
+│   └── package.json
+│
+├── DOC.md
+├── README.md
+└── .gitignore
 ```
 
-### 8.3. Cấu trúc Mobile dự kiến
+## 11. Cài đặt và chạy dự án
 
-```text
-mobile/
-├── assets/
-├── components/
-├── screens/
-├── navigation/
-├── services/
-├── context/
-├── App.js
-└── package.json
+### 11.1. Yêu cầu môi trường
+
+- Node.js và npm.
+- MongoDB Server.
+- Git.
+- Trình duyệt web.
+- Expo CLI thông qua npx.
+
+### 11.2. Khởi chạy Backend
+
+Mở CMD tại thư mục dự án:
+
+```cmd
+cd backend
+npm install
 ```
 
-## 9. KẾ HOẠCH THỰC HIỆN
+Tạo file `.env` trong thư mục backend và cấu hình các biến môi trường cần thiết:
 
-| Giai đoạn | Công việc |
+```env
+PORT=5000
+MONGODB_URI=mongodb://127.0.0.1:27017/library_service
+JWT_SECRET=your_secret_key
+JWT_EXPIRES_IN=1d
+```
+
+Không đưa thông tin bí mật trong `.env` lên GitHub.
+
+Chạy Backend:
+
+```cmd
+npm run dev
+```
+
+Backend:
+
+`http://localhost:5000`
+
+### 11.3. Khởi chạy Website
+
+Sau khi Backend hoạt động, mở trình duyệt:
+
+`http://localhost:5000/website/`
+
+Website được phục vụ bởi Express Static.
+
+### 11.4. Khởi chạy Mobile
+
+Mở CMD mới:
+
+```cmd
+cd mobile
+npm install
+```
+
+Tạo file `.env` trong thư mục mobile:
+
+```env
+EXPO_PUBLIC_API_URL=http://localhost:5000/api
+```
+
+Chạy Expo Web:
+
+```cmd
+npx expo start --web
+```
+
+Mở địa chỉ Local được Expo hiển thị trong CMD.
+
+Lưu ý: Mobile đang được kiểm thử trên trình duyệt cùng máy tính với Backend. Khi chạy trên thiết bị Android thật, cần thay `localhost` bằng địa chỉ IP LAN của máy tính chạy Backend.
+
+## 12. Kiểm thử hệ thống
+
+Các nội dung đã được kiểm tra trong quá trình phát triển:
+
+### 12.1. Backend
+
+- Kết nối MongoDB.
+- Đăng nhập và xác thực JWT.
+- Kiểm tra quyền truy cập theo vai trò.
+- Kiểm tra dữ liệu trùng email.
+- Kiểm tra thao tác với người dùng.
+- Kiểm tra quyền sở hữu dữ liệu.
+- Kiểm tra quy trình đặt trước và hoàn tất đặt trước.
+- Kiểm tra quy trình mượn và trả sách.
+- Kiểm tra yêu cầu gia hạn được duyệt và bị từ chối.
+- Kiểm tra dữ liệu Dashboard.
+
+### 12.2. Website
+
+- Đăng nhập tài khoản nhân viên.
+- Hiển thị Dashboard.
+- Tra cứu và quản lý sách.
+- Quản lý bản sao sách.
+- Quản lý người đọc.
+- Theo dõi mượn trả.
+- Xử lý đặt trước.
+- Xử lý gia hạn.
+
+### 12.3. Mobile
+
+- Đăng nhập tài khoản Reader.
+- Hiển thị trang chủ.
+- Tìm kiếm sách từ Backend.
+- Xem chi tiết sách.
+- Gửi và hủy yêu cầu đặt trước.
+- Theo dõi phiếu mượn.
+- Gửi yêu cầu gia hạn.
+- Xem thông tin cá nhân.
+- Kiểm tra dữ liệu trả về từ API.
+
+### 12.4. Kiểm tra tích hợp
+
+Website và Mobile sử dụng chung Backend và MongoDB.
+
+Dữ liệu được truy xuất qua API nên thay đổi từ một giao diện có thể được giao diện còn lại nhận được khi tải lại dữ liệu.
+
+## 13. Trạng thái bàn giao
+
+| Hạng mục | Trạng thái |
 |---|---|
-| 1 | Phân tích đề tài và thiết kế cơ sở dữ liệu |
-| 2 | Xây dựng Backend và kết nối MongoDB |
-| 3 | Xây dựng REST API và kiểm thử bằng Postman |
-| 4 | Xây dựng Website |
-| 5 | Xây dựng ứng dụng Android |
-| 6 | Kết nối Website và Android với Backend |
-| 7 | Kiểm thử, sửa lỗi và hoàn thiện sản phẩm |
-| 8 | Deploy Website, Backend và chuẩn bị APK |
+| Backend | Đã xây dựng |
+| MongoDB Models | Đã xây dựng |
+| REST API | Đã xây dựng 26 endpoint |
+| Website | Đã xây dựng |
+| Mobile React Native | Đã xây dựng |
+| Kiểm thử Expo Web | Đã thực hiện |
+| README.md | Đã cập nhật |
+| DOC.md | Tài liệu dự án |
+| Postman Collection | Chưa bổ sung |
+| Ảnh chụp màn hình minh chứng | Chưa bổ sung đầy đủ |
+| APK Android | Chưa build |
+| Deploy HTTPS | Chưa triển khai |
 
-## 10. KIỂM THỬ VÀ KẾT QUẢ DỰ KIẾN
+## 14. Kết luận
 
-Hệ thống sẽ được kiểm tra các nội dung sau:
+Library Service xây dựng hệ thống quản lý thư viện gồm Backend, Website và ứng dụng Mobile. Hệ thống sử dụng Node.js, Express.js, MongoDB, HTML, CSS, JavaScript và React Native.
 
-1. Đăng nhập bằng tài khoản hợp lệ và không hợp lệ.
-2. Thêm, sửa, xóa và tìm kiếm sách.
-3. Quản lý các bản sách trong thư viện.
-4. Tạo phiếu mượn và xác nhận trả sách.
-5. Đặt trước sách và xử lý yêu cầu đặt trước.
-6. Gửi và xử lý yêu cầu gia hạn.
-7. Kiểm tra quyền truy cập theo vai trò.
-8. Kiểm tra dữ liệu giữa Website và Android có được đồng bộ hay không.
-9. Kiểm tra API khi gửi thiếu dữ liệu hoặc ID không hợp lệ.
-10. Kiểm tra ứng dụng Android khi mất kết nối mạng.
+Các thành phần sử dụng chung REST API, có xác thực JWT và phân quyền theo vai trò. Hệ thống hỗ trợ quản lý sách, bản sao, người dùng, mượn trả, đặt trước và gia hạn.
 
-Kết quả dự kiến là một hệ thống quản lý thư viện có thể sử dụng trên Website và Android, dùng chung dữ liệu thông qua Backend NodeJS, ExpressJS và MongoDB.
-
-## 11. SẢN PHẨM BÀN GIAO
-
-- Source code Backend.
-- Source code ứng dụng Android.
-- Source code Website.
-- Cơ sở dữ liệu MongoDB và dữ liệu mẫu.
-- Postman Collection để kiểm thử API.
-- README.md hướng dẫn cài đặt và sử dụng.
-- DOC.md phân tích và thiết kế hệ thống.
-- Đường dẫn Website và Backend sau khi deploy.
-- File APK Android.
-- Hình ảnh minh chứng quá trình thực hiện và kết quả.
+Dự án đã hoàn thành các chức năng chính và được kiểm thử trong môi trường phát triển. Các hạng mục bàn giao còn thiếu sẽ được bổ sung trước khi hoàn thiện sản phẩm.
