@@ -13,15 +13,28 @@ const borrowRecordSchema = new mongoose.Schema({
     },
     borrowDate: {
         type: Date,
-        default: Date.now
+        default: Date.now,
+        required: true
     },
     dueDate: {
         type: Date,
-        required: true
+        required: true,
+        validate: {
+            validator: function (value) {
+                return value > this.borrowDate;
+            },
+            message: 'Due date must be later than borrow date.'
+        }
     },
     returnDate: {
         type: Date,
-        default: null
+        default: null,
+        validate: {
+            validator: function (value) {
+                return value === null || value >= this.borrowDate;
+            },
+            message: 'Return date cannot be earlier than borrow date.'
+        }
     },
     status: {
         type: String,

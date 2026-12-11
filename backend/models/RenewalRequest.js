@@ -13,7 +13,13 @@ const renewalRequestSchema = new mongoose.Schema({
     },
     requestedDueDate: {
         type: Date,
-        required: true
+        required: true,
+        validate: {
+            validator: function (value) {
+                return !Number.isNaN(value.getTime());
+            },
+            message: 'Requested due date must be valid.'
+        }
     },
     status: {
         type: String,
@@ -22,7 +28,12 @@ const renewalRequestSchema = new mongoose.Schema({
     },
     processedAt: {
         type: Date,
-        default: null
+        default: null,
+        validate: {
+            validator: value =>
+                value === null || !Number.isNaN(value.getTime()),
+            message: 'Processed date must be valid.'
+        }
     }
 }, {
     timestamps: true

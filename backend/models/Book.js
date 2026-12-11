@@ -18,18 +18,28 @@ const bookSchema = new mongoose.Schema({
     },
     publisher: {
         type: String,
+        trim: true,
         default: ''
     },
     publishYear: {
         type: Number,
-        default: null
+        default: null,
+        min: 0,
+        max: new Date().getFullYear(),
+        validate: {
+            validator: value =>
+                value === null || Number.isInteger(value),
+            message: 'Publish year must be an integer.'
+        }
     },
     description: {
         type: String,
+        trim: true,
         default: ''
     },
     coverImage: {
         type: String,
+        trim: true,
         default: ''
     }
 }, {
