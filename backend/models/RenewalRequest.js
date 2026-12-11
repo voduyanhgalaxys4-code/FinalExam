@@ -17,7 +17,7 @@ const renewalRequestSchema = new mongoose.Schema({
     },
     status: {
         type: String,
-        enum: ['pending', 'approved', 'rejected', 'cancelled'],
+        enum: ['pending', 'processing', 'approved', 'rejected', 'cancelled'],
         default: 'pending'
     },
     processedAt: {

@@ -1,20 +1,57 @@
 
+const mongoose = require('mongoose');
 const RenewalRequest = require('../models/RenewalRequest');
 const BorrowRecord = require('../models/BorrowRecord');
+
+const allowedStatuses = [
+    'pending',
+    'approved',
+    'rejected',
+    'cancelled'
+];
 
 // Lấy danh sách yêu cầu gia hạn
 const getRenewals = async (req, res) => {
     try {
         const filter = {};
 
-        // Reader chỉ xem yêu cầu gia hạn của mình
         if (req.user.role === 'reader') {
             filter.userId = req.user.id;
-        } else if (req.query.userId) {
-            filter.userId = req.query.userId;
+
+            if (
+                req.query.userId &&
+                req.query.userId !== req.user.id
+            ) {
+                return res.status(403).json({
+                    message: 'You cannot view another reader’s renewal requests.'
+                });
+            }
+        } else if (
+            req.user.role === 'admin' ||
+            req.user.role === 'librarian'
+        ) {
+            if (req.query.userId) {
+                if (!mongoose.isValidObjectId(req.query.userId)) {
+                    return res.status(400).json({
+                        message: 'Invalid user ID.'
+                    });
+                }
+
+                filter.userId = req.query.userId;
+            }
+        } else {
+            return res.status(403).json({
+                message: 'Access denied.'
+            });
         }
 
         if (req.query.status) {
+            if (!allowedStatuses.includes(req.query.status)) {
+                return res.status(400).json({
+                    message: 'Invalid renewal status.'
+                });
+            }
+
             filter.status = req.query.status;
         }
 
@@ -32,11 +69,31 @@ const getRenewals = async (req, res) => {
             })
             .sort({ createdAt: -1 });
 
-        res.status(200).json(renewals);
+        return res.status(200).json(renewals);
     } catch (error) {
-        res.status(500).json({
-            message: 'Server error.',
-            error: error.message
+        console.error('Update renewal error:', error);
+
+        if (req.params.id && mongoose.isValidObjectId(req.params.id)) {
+            try {
+                await RenewalRequest.updateOne(
+                    {
+                        _id: req.params.id,
+                        status: 'processing'
+                    },
+                    {
+                        $set: {
+                            status: 'pending',
+                            processedAt: null
+                        }
+                    }
+                );
+            } catch (rollbackError) {
+                console.error('Renewal rollback error:', rollbackError);
+            }
+        }
+
+        return res.status(500).json({
+            message: 'Unable to update renewal request.'
         });
     }
 };
@@ -44,18 +101,37 @@ const getRenewals = async (req, res) => {
 // Tạo yêu cầu gia hạn
 const createRenewal = async (req, res) => {
     try {
-        const userId = req.user.id;
+        if (req.user.role !== 'reader') {
+            return res.status(403).json({
+                message: 'Only readers can request renewals.'
+            });
+        }
+
         const { borrowRecordId, requestedDueDate } = req.body;
 
-        if (!borrowRecordId || !requestedDueDate) {
+        if (!mongoose.isValidObjectId(borrowRecordId)) {
             return res.status(400).json({
-                message: 'Borrow record ID and requested due date are required.'
+                message: 'Valid borrow record ID is required.'
+            });
+        }
+
+        if (!requestedDueDate) {
+            return res.status(400).json({
+                message: 'Requested due date is required.'
+            });
+        }
+
+        const newDueDate = new Date(requestedDueDate);
+
+        if (Number.isNaN(newDueDate.getTime())) {
+            return res.status(400).json({
+                message: 'Requested due date must be a valid date.'
             });
         }
 
         const record = await BorrowRecord.findOne({
             _id: borrowRecordId,
-            userId,
+            userId: req.user.id,
             status: 'active'
         });
 
@@ -65,12 +141,7 @@ const createRenewal = async (req, res) => {
             });
         }
 
-        const newDueDate = new Date(requestedDueDate);
-
-        if (
-            Number.isNaN(newDueDate.getTime()) ||
-            newDueDate <= new Date(record.dueDate)
-        ) {
+        if (newDueDate <= new Date(record.dueDate)) {
             return res.status(400).json({
                 message: 'Requested due date must be later than the current due date.'
             });
@@ -89,19 +160,26 @@ const createRenewal = async (req, res) => {
 
         const renewal = await RenewalRequest.create({
             borrowRecordId,
-            userId,
+            userId: req.user.id,
             requestedDueDate: newDueDate,
             status: 'pending'
         });
 
-        res.status(201).json({
+        return res.status(201).json({
             message: 'Renewal request created successfully.',
             renewal
         });
     } catch (error) {
-        res.status(400).json({
-            message: 'Unable to create renewal request.',
-            error: error.message
+        console.error('Create renewal error:', error);
+
+        if (error.code === 11000) {
+            return res.status(409).json({
+                message: 'A pending renewal request already exists.'
+            });
+        }
+
+        return res.status(500).json({
+            message: 'Unable to create renewal request.'
         });
     }
 };
@@ -109,7 +187,14 @@ const createRenewal = async (req, res) => {
 // Duyệt hoặc từ chối yêu cầu gia hạn
 const updateRenewal = async (req, res) => {
     try {
+        const { id } = req.params;
         const { status } = req.body;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                message: 'Invalid renewal request ID.'
+            });
+        }
 
         if (!['approved', 'rejected'].includes(status)) {
             return res.status(400).json({
@@ -119,20 +204,20 @@ const updateRenewal = async (req, res) => {
 
         const renewal = await RenewalRequest.findOneAndUpdate(
             {
-                _id: req.params.id,
+                _id: id,
                 status: 'pending'
             },
             {
                 $set: {
-                    status,
-                    processedAt: new Date()
+                    status: 'processing',
+                    processedAt: null
                 }
             },
             { new: true }
         );
 
         if (!renewal) {
-            const existing = await RenewalRequest.findById(req.params.id);
+            const existing = await RenewalRequest.findById(id);
 
             if (!existing) {
                 return res.status(404).json({
@@ -150,7 +235,8 @@ const updateRenewal = async (req, res) => {
                 {
                     _id: renewal.borrowRecordId,
                     userId: renewal.userId,
-                    status: 'active'
+                    status: 'active',
+                    dueDate: { $lt: renewal.requestedDueDate }
                 },
                 {
                     $set: {
@@ -161,25 +247,56 @@ const updateRenewal = async (req, res) => {
             );
 
             if (!record) {
-                renewal.status = 'rejected';
-                await renewal.save();
+                await RenewalRequest.updateOne(
+                    {
+                        _id: id,
+                        status: 'processing'
+                    },
+                    {
+                        $set: {
+                            status: 'rejected',
+                            processedAt: new Date()
+                        }
+                    }
+                );
 
                 return res.status(409).json({
-                    message: 'The borrow record is no longer active. Renewal was not applied.'
+                    message: 'The borrow record is no longer active or the requested due date is invalid.'
                 });
             }
         }
 
-        res.status(200).json({
+        const updatedRenewal = await RenewalRequest.findOneAndUpdate(
+            {
+                _id: id,
+                status: 'processing'
+            },
+            {
+                $set: {
+                    status,
+                    processedAt: new Date()
+                }
+            },
+            { new: true }
+        );
+
+        if (!updatedRenewal) {
+            return res.status(409).json({
+                message: 'Unable to complete renewal processing.'
+            });
+        }
+
+        return res.status(200).json({
             message: status === 'approved'
                 ? 'Renewal request approved successfully.'
                 : 'Renewal request rejected successfully.',
-            renewal
+            renewal: updatedRenewal
         });
     } catch (error) {
-        res.status(400).json({
-            message: 'Unable to update renewal request.',
-            error: error.message
+        console.error('Update renewal error:', error);
+
+        return res.status(500).json({
+            message: 'Unable to update renewal request.'
         });
     }
 };
