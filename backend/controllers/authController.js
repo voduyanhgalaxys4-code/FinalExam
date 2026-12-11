@@ -1,4 +1,3 @@
-
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
@@ -11,6 +10,12 @@ const login = async (req, res) => {
         if (!email || !password) {
             return res.status(400).json({
                 message: 'Email and password are required.'
+            });
+        }
+
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({
+                message: 'Authentication service is not configured.'
             });
         }
 
@@ -57,9 +62,10 @@ const login = async (req, res) => {
             }
         });
     } catch (error) {
+        console.error('Login error:', error);
+
         res.status(500).json({
-            message: 'Server error.',
-            error: error.message
+            message: 'Internal server error.'
         });
     }
 };
@@ -78,9 +84,10 @@ const getMe = async (req, res) => {
 
         res.status(200).json(user);
     } catch (error) {
+        console.error('Get current user error:', error);
+
         res.status(500).json({
-            message: 'Server error.',
-            error: error.message
+            message: 'Internal server error.'
         });
     }
 };
