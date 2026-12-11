@@ -1,6 +1,10 @@
 
+const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
+const BorrowRecord = require('../models/BorrowRecord');
+const Reservation = require('../models/Reservation');
+const RenewalRequest = require('../models/RenewalRequest');
 
 // Lấy danh sách người dùng
 const getUsers = async (req, res) => {
@@ -37,6 +41,14 @@ const createUser = async (req, res) => {
         if (password.length < 6) {
             return res.status(400).json({
                 message: 'Password must contain at least 6 characters.'
+            });
+        }
+
+        const allowedRoles = ['admin', 'librarian', 'reader'];
+
+        if (role && !allowedRoles.includes(role)) {
+            return res.status(400).json({
+                message: 'Invalid user role.'
             });
         }
 
@@ -164,7 +176,15 @@ const updateUser = async (req, res) => {
 // Xóa người dùng
 const deleteUser = async (req, res) => {
     try {
-        const user = await User.findByIdAndDelete(req.params.id);
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                message: 'Invalid user ID.'
+            });
+        }
+
+        const user = await User.findById(id);
 
         if (!user) {
             return res.status(404).json({
@@ -172,12 +192,60 @@ const deleteUser = async (req, res) => {
             });
         }
 
-        res.status(200).json({
+        // Không cho phép xóa quản trị viên cuối cùng
+        if (user.role === 'admin') {
+            const adminCount = await User.countDocuments({
+                role: 'admin'
+            });
+
+            if (adminCount <= 1) {
+                return res.status(409).json({
+                    message: 'Cannot delete the last administrator.'
+                });
+            }
+        }
+
+        // Kiểm tra toàn bộ lịch sử thư viện
+        const [
+            borrowRecords,
+            reservations,
+            renewalRequests
+        ] = await Promise.all([
+            BorrowRecord.countDocuments({
+                userId: id
+            }),
+            Reservation.countDocuments({
+                userId: id
+            }),
+            RenewalRequest.countDocuments({
+                userId: id
+            })
+        ]);
+
+        if (
+            borrowRecords > 0 ||
+            reservations > 0 ||
+            renewalRequests > 0
+        ) {
+            return res.status(409).json({
+                message: 'Cannot delete user because library history exists.',
+                details: {
+                    borrowRecords,
+                    reservations,
+                    renewalRequests
+                }
+            });
+        }
+
+        await User.findByIdAndDelete(id);
+
+        return res.status(200).json({
             message: 'User deleted successfully.'
         });
     } catch (error) {
-        res.status(400).json({
-            message: 'Invalid user ID.'
+        return res.status(500).json({
+            message: 'Unable to delete user.',
+            error: error.message
         });
     }
 };
