@@ -5,6 +5,16 @@ const Book = require('../models/Book');
 const BookCopy = require('../models/BookCopy');
 const BorrowRecord = require('../models/BorrowRecord');
 
+const allowedStatuses = [
+    'pending',
+    'approved',
+    'rejected',
+    'cancelled',
+    'fulfilled'
+];
+
+const staffRoles = ['admin', 'librarian'];
+
 // Lấy danh sách đặt trước
 const getReservations = async (req, res) => {
     try {
@@ -12,11 +22,38 @@ const getReservations = async (req, res) => {
 
         if (req.user.role === 'reader') {
             filter.userId = req.user.id;
-        } else if (req.query.userId) {
-            filter.userId = req.query.userId;
+
+            if (
+                req.query.userId &&
+                req.query.userId !== req.user.id
+            ) {
+                return res.status(403).json({
+                    message: 'You cannot view another reader’s reservations.'
+                });
+            }
+        } else if (staffRoles.includes(req.user.role)) {
+            if (req.query.userId) {
+                if (!mongoose.isValidObjectId(req.query.userId)) {
+                    return res.status(400).json({
+                        message: 'Invalid user ID.'
+                    });
+                }
+
+                filter.userId = req.query.userId;
+            }
+        } else {
+            return res.status(403).json({
+                message: 'Access denied.'
+            });
         }
 
         if (req.query.status) {
+            if (!allowedStatuses.includes(req.query.status)) {
+                return res.status(400).json({
+                    message: 'Invalid reservation status.'
+                });
+            }
+
             filter.status = req.query.status;
         }
 
@@ -26,11 +63,12 @@ const getReservations = async (req, res) => {
             .populate('bookCopyId', 'copyCode status')
             .sort({ createdAt: -1 });
 
-        res.status(200).json(reservations);
+        return res.status(200).json(reservations);
     } catch (error) {
-        res.status(500).json({
-            message: 'Server error.',
-            error: error.message
+        console.error('Get reservations error:', error);
+
+        return res.status(500).json({
+            message: 'Unable to retrieve reservations.'
         });
     }
 };
@@ -38,12 +76,17 @@ const getReservations = async (req, res) => {
 // Tạo yêu cầu đặt trước
 const createReservation = async (req, res) => {
     try {
-        const userId = req.user.id;
+        if (req.user.role !== 'reader') {
+            return res.status(403).json({
+                message: 'Only readers can create reservations.'
+            });
+        }
+
         const { bookId } = req.body;
 
         if (!mongoose.isValidObjectId(bookId)) {
             return res.status(400).json({
-                message: 'Valid Book ID is required.'
+                message: 'Valid book ID is required.'
             });
         }
 
@@ -55,8 +98,9 @@ const createReservation = async (req, res) => {
             });
         }
 
+        // Kiểm tra yêu cầu đặt trước đang hoạt động
         const existingReservation = await Reservation.findOne({
-            userId,
+            userId: req.user.id,
             bookId,
             status: { $in: ['pending', 'approved'] }
         });
@@ -67,44 +111,62 @@ const createReservation = async (req, res) => {
             });
         }
 
+        // Lấy các bản sao thuộc cuốn sách
+        const bookCopies = await BookCopy.find({
+            bookId
+        }).select('_id');
+
+        const bookCopyIds = bookCopies.map(copy => copy._id);
+
+        // Kiểm tra độc giả có đang mượn cuốn sách này không
+        const activeBorrow = await BorrowRecord.findOne({
+            userId: req.user.id,
+            bookCopyId: { $in: bookCopyIds },
+            status: 'active'
+        });
+
+        if (activeBorrow) {
+            return res.status(409).json({
+                message: 'You already have an active borrow record for this book.'
+            });
+        }
+
+        // Tạo yêu cầu đặt trước
         const reservation = await Reservation.create({
-            userId,
+            userId: req.user.id,
             bookId
         });
 
-        res.status(201).json({
+        return res.status(201).json({
             message: 'Reservation created successfully.',
             reservation
         });
     } catch (error) {
-        res.status(500).json({
-            message: 'Unable to create reservation.',
-            error: error.message
+        console.error('Create reservation error:', error);
+
+        return res.status(500).json({
+            message: 'Unable to create reservation.'
         });
     }
 };
 
-// Xử lý yêu cầu đặt trước
+// Cập nhật yêu cầu đặt trước
 const updateReservation = async (req, res) => {
     let allocatedCopyId = null;
+    let borrowedCopyId = null;
+    let claimedFulfillment = false;
 
     try {
+        const { id } = req.params;
         const { status, dueDate } = req.body;
 
-        const allowedStatuses = [
-            'approved',
-            'rejected',
-            'cancelled',
-            'fulfilled'
-        ];
-
-        if (!allowedStatuses.includes(status)) {
+        if (!mongoose.isValidObjectId(id)) {
             return res.status(400).json({
-                message: 'Invalid reservation status.'
+                message: 'Invalid reservation ID.'
             });
         }
 
-        const reservation = await Reservation.findById(req.params.id);
+        const reservation = await Reservation.findById(id);
 
         if (!reservation) {
             return res.status(404).json({
@@ -113,6 +175,19 @@ const updateReservation = async (req, res) => {
         }
 
         const isReader = req.user.role === 'reader';
+        const isStaff = staffRoles.includes(req.user.role);
+
+        if (!isReader && !isStaff) {
+            return res.status(403).json({
+                message: 'Access denied.'
+            });
+        }
+
+        if (!['approved', 'rejected', 'cancelled', 'fulfilled'].includes(status)) {
+            return res.status(400).json({
+                message: 'Invalid reservation status.'
+            });
+        }
 
         if (isReader) {
             if (reservation.userId.toString() !== req.user.id) {
@@ -126,33 +201,63 @@ const updateReservation = async (req, res) => {
                     message: 'Readers can only cancel reservations.'
                 });
             }
+
+            if (!['pending', 'approved'].includes(reservation.status)) {
+                return res.status(409).json({
+                    message: 'This reservation cannot be cancelled.'
+                });
+            }
+        } else {
+            if (status === 'approved' || status === 'rejected') {
+                if (reservation.status !== 'pending') {
+                    return res.status(409).json({
+                        message: 'Only pending reservations can be processed.'
+                    });
+                }
+            }
+
+            if (
+                status === 'fulfilled' &&
+                reservation.status !== 'approved'
+            ) {
+                return res.status(409).json({
+                    message: 'Only approved reservations can be fulfilled.'
+                });
+            }
+
+            if (status === 'cancelled') {
+                return res.status(403).json({
+                    message: 'Only readers can cancel their reservations.'
+                });
+            }
         }
 
-const canCancelApproved =
-    isReader &&
-    reservation.status === 'approved' &&
-    status === 'cancelled';
-
-const canFulfillApproved =
-    !isReader &&
-    reservation.status === 'approved' &&
-    status === 'fulfilled';
-
-if (
-    reservation.status !== 'pending' &&
-    !canCancelApproved &&
-    !canFulfillApproved
-) {
-            return res.status(409).json({
-                message: 'This reservation has already been processed.'
-            });
-        }
-
-        // Duyệt đặt trước: giữ một bản sách còn trống
+        // Duyệt đặt trước: nhận quyền xử lý yêu cầu trước
         if (status === 'approved') {
+            const claimedReservation = await Reservation.findOneAndUpdate(
+                {
+                    _id: id,
+                    status: 'pending'
+                },
+                {
+                    $set: {
+                        status: 'approved',
+                        processedAt: new Date()
+                    }
+                },
+                { new: true }
+            );
+
+            if (!claimedReservation) {
+                return res.status(409).json({
+                    message: 'This reservation has already been processed.'
+                });
+            }
+
+            // Giữ một bản sao còn trống
             const copy = await BookCopy.findOneAndUpdate(
                 {
-                    bookId: reservation.bookId,
+                    bookId: claimedReservation.bookId,
                     status: 'available'
                 },
                 {
@@ -165,23 +270,136 @@ if (
             );
 
             if (!copy) {
+                await Reservation.updateOne(
+                    {
+                        _id: id,
+                        status: 'approved'
+                    },
+                    {
+                        $set: {
+                            status: 'pending',
+                            processedAt: null
+                        }
+                    }
+                );
+
                 return res.status(409).json({
                     message: 'No available book copies to reserve.'
                 });
             }
 
             allocatedCopyId = copy._id;
-            reservation.bookCopyId = copy._id;
-        }
 
-        // Hoàn tất: bàn giao sách và tạo phiếu mượn
-        if (status === 'fulfilled') {
-            if (!reservation.bookCopyId) {
+            const updatedReservation = await Reservation.findOneAndUpdate(
+                {
+                    _id: id,
+                    status: 'approved',
+                    bookCopyId: null
+                },
+                {
+                    $set: { bookCopyId: copy._id }
+                },
+                { new: true }
+            );
+
+            if (!updatedReservation) {
+                await BookCopy.updateOne(
+                    {
+                        _id: copy._id,
+                        status: 'reserved'
+                    },
+                    {
+                        $set: { status: 'available' }
+                    }
+                );
+
+                allocatedCopyId = null;
+
                 return res.status(409).json({
-                    message: 'This reservation has no allocated book copy.'
+                    message: 'Reservation changed before copy allocation.'
                 });
             }
 
+            allocatedCopyId = null;
+
+            return res.status(200).json({
+                message: 'Reservation approved successfully.',
+                reservation: updatedReservation
+            });
+        }
+
+        // Từ chối yêu cầu đặt trước
+        if (status === 'rejected') {
+            const updatedReservation = await Reservation.findOneAndUpdate(
+                {
+                    _id: id,
+                    status: 'pending'
+                },
+                {
+                    $set: {
+                        status: 'rejected',
+                        processedAt: new Date()
+                    }
+                },
+                { new: true }
+            );
+
+            if (!updatedReservation) {
+                return res.status(409).json({
+                    message: 'This reservation has already been processed.'
+                });
+            }
+
+            return res.status(200).json({
+                message: 'Reservation rejected successfully.',
+                reservation: updatedReservation
+            });
+        }
+
+        // Hủy yêu cầu đặt trước
+        if (status === 'cancelled') {
+            const previousStatus = reservation.status;
+
+            const cancelledReservation = await Reservation.findOneAndUpdate(
+                {
+                    _id: id,
+                    status: previousStatus
+                },
+                {
+                    $set: {
+                        status: 'cancelled',
+                        processedAt: new Date()
+                    }
+                },
+                { new: true }
+            );
+
+            if (!cancelledReservation) {
+                return res.status(409).json({
+                    message: 'This reservation has already been processed.'
+                });
+            }
+
+            if (cancelledReservation.bookCopyId) {
+                await BookCopy.updateOne(
+                    {
+                        _id: cancelledReservation.bookCopyId,
+                        status: 'reserved'
+                    },
+                    {
+                        $set: { status: 'available' }
+                    }
+                );
+            }
+
+            return res.status(200).json({
+                message: 'Reservation cancelled successfully.',
+                reservation: cancelledReservation
+            });
+        }
+
+        // Hoàn tất: nhân viên bàn giao sách và tạo phiếu mượn
+        if (status === 'fulfilled') {
             const finalDueDate = dueDate
                 ? new Date(dueDate)
                 : new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
@@ -195,10 +413,34 @@ if (
                 });
             }
 
+            // Khóa yêu cầu bằng cập nhật trạng thái có điều kiện
+            const claimedReservation = await Reservation.findOneAndUpdate(
+                {
+                    _id: id,
+                    status: 'approved',
+                    bookCopyId: { $ne: null }
+                },
+                {
+                    $set: {
+                        status: 'fulfilled',
+                        processedAt: new Date()
+                    }
+                },
+                { new: true }
+            );
+
+            if (!claimedReservation) {
+                return res.status(409).json({
+                    message: 'Reservation is no longer available for fulfillment.'
+                });
+            }
+
+            claimedFulfillment = true;
+
             const copy = await BookCopy.findOneAndUpdate(
                 {
-                    _id: reservation.bookCopyId,
-                    bookId: reservation.bookId,
+                    _id: claimedReservation.bookCopyId,
+                    bookId: claimedReservation.bookId,
                     status: 'reserved'
                 },
                 {
@@ -208,55 +450,73 @@ if (
             );
 
             if (!copy) {
+                await Reservation.updateOne(
+                    {
+                        _id: id,
+                        status: 'fulfilled'
+                    },
+                    {
+                        $set: {
+                            status: 'approved',
+                            processedAt: null
+                        }
+                    }
+                );
+
+                claimedFulfillment = false;
+
                 return res.status(409).json({
                     message: 'Reserved book copy is no longer available.'
                 });
             }
 
-            try {
-                await BorrowRecord.create({
-                    userId: reservation.userId,
-                    bookCopyId: copy._id,
-                    dueDate: finalDueDate
-                });
-            } catch (error) {
-                await BookCopy.updateOne(
-                    { _id: copy._id, status: 'borrowed' },
-                    { $set: { status: 'reserved' } }
-                );
-                throw error;
-            }
-        }
+            borrowedCopyId = copy._id;
 
-        // Từ chối hoặc hủy: giải phóng bản sách đã giữ
-        if (
-            ['rejected', 'cancelled'].includes(status) &&
-            reservation.bookCopyId
-        ) {
+            await BorrowRecord.create({
+                userId: claimedReservation.userId,
+                bookCopyId: copy._id,
+                dueDate: finalDueDate
+            });
+
+            claimedFulfillment = false;
+            borrowedCopyId = null;
+
+            return res.status(200).json({
+                message: 'Reservation fulfilled and borrow record created successfully.',
+                reservation: claimedReservation
+            });
+        }
+    } catch (error) {
+        console.error('Update reservation error:', error);
+
+        // Hoàn tác nếu tạo phiếu mượn thất bại
+        if (borrowedCopyId) {
             await BookCopy.updateOne(
                 {
-                    _id: reservation.bookCopyId,
-                    status: 'reserved'
+                    _id: borrowedCopyId,
+                    status: 'borrowed'
                 },
                 {
-                    $set: { status: 'available' }
+                    $set: { status: 'reserved' }
                 }
-            );
-
-            reservation.bookCopyId = null;
+            ).catch(() => {});
         }
 
-        reservation.status = status;
-        reservation.processedAt = new Date();
+        if (claimedFulfillment) {
+            await Reservation.updateOne(
+                {
+                    _id: req.params.id,
+                    status: 'fulfilled'
+                },
+                {
+                    $set: {
+                        status: 'approved',
+                        processedAt: null
+                    }
+                }
+            ).catch(() => {});
+        }
 
-        await reservation.save();
-
-        res.status(200).json({
-            message: 'Reservation updated successfully.',
-            reservation
-        });
-    } catch (error) {
-        // Hoàn tác bản sách nếu quá trình duyệt bị lỗi
         if (allocatedCopyId) {
             await BookCopy.updateOne(
                 {
@@ -269,9 +529,8 @@ if (
             ).catch(() => {});
         }
 
-        res.status(500).json({
-            message: 'Unable to update reservation.',
-            error: error.message
+        return res.status(500).json({
+            message: 'Unable to update reservation.'
         });
     }
 };
