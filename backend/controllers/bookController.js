@@ -1,5 +1,9 @@
 
+const mongoose = require('mongoose');
 const Book = require('../models/Book');
+const BookCopy = require('../models/BookCopy');
+const BorrowRecord = require('../models/BorrowRecord');
+const Reservation = require('../models/Reservation');
 
 // Lấy danh sách đầu sách, hỗ trợ tìm kiếm và lọc
 const getBooks = async (req, res) => {
@@ -18,11 +22,13 @@ const getBooks = async (req, res) => {
             filter.category = category;
         }
 
-        const books = await Book.find(filter).sort({ createdAt: -1 });
+        const books = await Book.find(filter).sort({
+            createdAt: -1
+        });
 
-        res.status(200).json(books);
+        return res.status(200).json(books);
     } catch (error) {
-        res.status(500).json({
+        return res.status(500).json({
             message: 'Server error.',
             error: error.message
         });
@@ -70,12 +76,12 @@ const createBook = async (req, res) => {
             coverImage
         });
 
-        res.status(201).json({
+        return res.status(201).json({
             message: 'Book created successfully.',
             book
         });
     } catch (error) {
-        res.status(400).json({
+        return res.status(400).json({
             message: 'Unable to create book.',
             error: error.message
         });
@@ -85,7 +91,15 @@ const createBook = async (req, res) => {
 // Lấy chi tiết đầu sách
 const getBookById = async (req, res) => {
     try {
-        const book = await Book.findById(req.params.id);
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                message: 'Invalid book ID.'
+            });
+        }
+
+        const book = await Book.findById(id);
 
         if (!book) {
             return res.status(404).json({
@@ -93,10 +107,10 @@ const getBookById = async (req, res) => {
             });
         }
 
-        res.status(200).json(book);
+        return res.status(200).json(book);
     } catch (error) {
-        res.status(400).json({
-            message: 'Invalid book ID.'
+        return res.status(500).json({
+            message: 'Server error.'
         });
     }
 };
@@ -104,6 +118,14 @@ const getBookById = async (req, res) => {
 // Cập nhật đầu sách
 const updateBook = async (req, res) => {
     try {
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                message: 'Invalid book ID.'
+            });
+        }
+
         const allowedFields = [
             'title',
             'author',
@@ -135,7 +157,7 @@ const updateBook = async (req, res) => {
         }
 
         const book = await Book.findByIdAndUpdate(
-            req.params.id,
+            id,
             updateData,
             {
                 new: true,
@@ -149,12 +171,12 @@ const updateBook = async (req, res) => {
             });
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             message: 'Book updated successfully.',
             book
         });
     } catch (error) {
-        res.status(400).json({
+        return res.status(400).json({
             message: 'Unable to update book.',
             error: error.message
         });
@@ -164,7 +186,15 @@ const updateBook = async (req, res) => {
 // Xóa đầu sách
 const deleteBook = async (req, res) => {
     try {
-        const book = await Book.findById(req.params.id);
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                message: 'Invalid book ID.'
+            });
+        }
+
+        const book = await Book.findById(id);
 
         if (!book) {
             return res.status(404).json({
@@ -172,38 +202,46 @@ const deleteBook = async (req, res) => {
             });
         }
 
-        const BookCopy = require('../models/BookCopy');
-        const BorrowRecord = require('../models/BorrowRecord');
-        const Reservation = require('../models/Reservation');
+        const copies = await BookCopy.find({
+            bookId: book._id
+        }).select('_id');
 
-        const copies = await BookCopy.find({ bookId: book._id });
         const copyIds = copies.map(copy => copy._id);
 
-        const activeBorrow = await BorrowRecord.exists({
-            bookCopyId: { $in: copyIds },
-            status: 'active'
-        });
+        // Kiểm tra toàn bộ lịch sử mượn
+        const [
+            borrowRecords,
+            reservations
+        ] = await Promise.all([
+            BorrowRecord.countDocuments({
+                bookCopyId: { $in: copyIds }
+            }),
+            Reservation.countDocuments({
+                bookId: book._id
+            })
+        ]);
 
-        const activeReservation = await Reservation.exists({
-            bookId: book._id,
-            status: { $in: ['pending', 'approved'] }
-        });
-
-        if (activeBorrow || activeReservation) {
+        if (borrowRecords > 0 || reservations > 0) {
             return res.status(409).json({
-                message: 'Cannot delete a book with active loans or reservations.'
+                message: 'Cannot delete book because library history exists.',
+                details: {
+                    borrowRecords,
+                    reservations
+                }
             });
         }
 
-        await BookCopy.deleteMany({ bookId: book._id });
-        await Reservation.deleteMany({ bookId: book._id });
+        await BookCopy.deleteMany({
+            bookId: book._id
+        });
+
         await Book.findByIdAndDelete(book._id);
 
-        res.status(200).json({
+        return res.status(200).json({
             message: 'Book deleted successfully.'
         });
     } catch (error) {
-        res.status(400).json({
+        return res.status(500).json({
             message: 'Unable to delete book.',
             error: error.message
         });
