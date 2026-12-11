@@ -1,0 +1,21 @@
+
+# Environment variables
+backend/.env
+mobile/.env
+
+# Dependencies
+backend/node_modules/
+mobile/node_modules/
+
+# Expo
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# System files
+.DS_Store
+Thumbs.db
