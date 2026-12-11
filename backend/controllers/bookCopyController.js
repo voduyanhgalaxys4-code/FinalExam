@@ -1,18 +1,39 @@
 
+const mongoose = require('mongoose');
 const BookCopy = require('../models/BookCopy');
 const Book = require('../models/Book');
 
-// Lấy danh sách bản sách
+// Lấy danh sách bản sao sách
 const getBookCopies = async (req, res) => {
     try {
         const { status, bookId } = req.query;
         const filter = {};
 
+        const allowedStatuses = [
+            'available',
+            'reserved',
+            'borrowed',
+            'maintenance',
+            'lost'
+        ];
+
         if (status) {
+            if (!allowedStatuses.includes(status)) {
+                return res.status(400).json({
+                    message: 'Invalid book copy status.'
+                });
+            }
+
             filter.status = status;
         }
 
         if (bookId) {
+            if (!mongoose.isValidObjectId(bookId)) {
+                return res.status(400).json({
+                    message: 'Invalid book ID.'
+                });
+            }
+
             filter.bookId = bookId;
         }
 
@@ -20,16 +41,16 @@ const getBookCopies = async (req, res) => {
             .populate('bookId', 'title author category')
             .sort({ createdAt: -1 });
 
-        res.status(200).json(copies);
+        return res.status(200).json(copies);
     } catch (error) {
-        res.status(500).json({
+        return res.status(500).json({
             message: 'Server error.',
             error: error.message
         });
     }
 };
 
-// Thêm bản sách
+// Thêm bản sao sách
 const createBookCopy = async (req, res) => {
     try {
         const { bookId, copyCode } = req.body;
@@ -40,14 +61,30 @@ const createBookCopy = async (req, res) => {
             });
         }
 
-        if (!await Book.findById(bookId)) {
+        if (!mongoose.isValidObjectId(bookId)) {
+            return res.status(400).json({
+                message: 'Invalid book ID.'
+            });
+        }
+
+        if (typeof copyCode !== 'string' || !copyCode.trim()) {
+            return res.status(400).json({
+                message: 'Copy code must be a non-empty string.'
+            });
+        }
+
+        const normalizedCode = copyCode.trim();
+
+        const book = await Book.findById(bookId);
+
+        if (!book) {
             return res.status(404).json({
                 message: 'Book not found.'
             });
         }
 
         const existingCopy = await BookCopy.findOne({
-            copyCode: copyCode.trim()
+            copyCode: normalizedCode
         });
 
         if (existingCopy) {
@@ -58,25 +95,38 @@ const createBookCopy = async (req, res) => {
 
         const copy = await BookCopy.create({
             bookId,
-            copyCode
+            copyCode: normalizedCode
         });
 
-        res.status(201).json({
+        return res.status(201).json({
             message: 'Book copy created successfully.',
             copy
         });
     } catch (error) {
-        res.status(400).json({
+        if (error.code === 11000) {
+            return res.status(409).json({
+                message: 'Copy code already exists.'
+            });
+        }
+
+        return res.status(400).json({
             message: 'Unable to create book copy.',
             error: error.message
         });
     }
 };
 
-// Cập nhật tình trạng bản sách
+// Cập nhật tình trạng bản sao sách
 const updateBookCopy = async (req, res) => {
     try {
+        const { id } = req.params;
         const { status } = req.body;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                message: 'Invalid book copy ID.'
+            });
+        }
 
         const allowedStatuses = [
             'available',
@@ -92,7 +142,7 @@ const updateBookCopy = async (req, res) => {
             });
         }
 
-        const copy = await BookCopy.findById(req.params.id);
+        const copy = await BookCopy.findById(id);
 
         if (!copy) {
             return res.status(404).json({
@@ -106,16 +156,23 @@ const updateBookCopy = async (req, res) => {
             });
         }
 
+        // Không cho phép tạo trạng thái mượn/đặt trước thủ công
+        if (['borrowed', 'reserved'].includes(status)) {
+            return res.status(400).json({
+                message: 'Borrowed and reserved statuses must be managed through their respective workflows.'
+            });
+        }
+
         copy.status = status;
         await copy.save();
 
-        res.status(200).json({
+        return res.status(200).json({
             message: 'Book copy updated successfully.',
             copy
         });
     } catch (error) {
-        res.status(400).json({
-            message: 'Invalid book copy ID.',
+        return res.status(400).json({
+            message: 'Unable to update book copy.',
             error: error.message
         });
     }
