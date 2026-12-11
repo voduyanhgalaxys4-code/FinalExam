@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Library Service</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span>📚</span>
+                <div>
+                    <strong>LIBRARY</strong>
+                    <small>SERVICE</small>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <p class="nav-heading">TỔNG QUAN</p>
+                <a class="nav-link active" href="dashboard.html">▦ Dashboard</a>
+
+                <p class="nav-heading">QUẢN LÝ THƯ VIỆN</p>
+                <a class="nav-link" href="books.html">▤ Quản lý sách</a>
+                <a class="nav-link" href="copies.html">▣ Bản sao sách</a>
+                <a class="nav-link" href="readers.html">♙ Độc giả</a>
+                <a class="nav-link" href="borrow-records.html">⇄ Phiếu mượn</a>
+                <a class="nav-link" href="reservations.html">▧ Đặt trước</a>
+                <a class="nav-link" href="renewals.html">↻ Gia hạn</a>
+            </nav>
+
+            <button class="logout-button" id="logoutButton">
+                ĐĂNG XUẤT
+            </button>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Tổng quan hoạt động thư viện</p>
+                </div>
+
+                <div class="user-info">
+                    <span class="user-avatar">👤</span>
+                    <div>
+                        <strong id="userName">Người dùng</strong>
+                        <small id="userRole">Nhân viên</small>
+                    </div>
+                </div>
+            </header>
+
+            <section class="welcome-section">
+                <div>
+                    <h2>HỆ THỐNG QUẢN LÝ THƯ VIỆN</h2>
+                    <p>Chào mừng bạn đến với Library Service.</p>
+                </div>
+                <span class="welcome-icon">📚</span>
+            </section>
+
+            <section class="stats-grid">
+                <article class="stat-card">
+                    <span class="stat-icon">👥</span>
+                    <p>Tổng người dùng</p>
+                    <strong id="totalUsers">--</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-icon">📖</span>
+                    <p>Tổng đầu sách</p>
+                    <strong id="totalBooks">--</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-icon">▣</span>
+                    <p>Tổng bản sao</p>
+                    <strong id="totalCopies">--</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-icon">✓</span>
+                    <p>Bản sao có sẵn</p>
+                    <strong id="availableCopies">--</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-icon">⇄</span>
+                    <p>Đang mượn</p>
+                    <strong id="activeBorrows">--</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-icon">⚠</span>
+                    <p>Quá hạn</p>
+                    <strong id="overdueBorrows">--</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-icon">▧</span>
+                    <p>Đặt trước chờ xử lý</p>
+                    <strong id="pendingReservations">--</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-icon">↻</span>
+                    <p>Gia hạn chờ xử lý</p>
+                    <strong id="pendingRenewals">--</strong>
+                </article>
+            </section>
+
+            <p id="dashboardMessage" class="dashboard-message"></p>
+
+            <footer class="dashboard-footer">
+                © 2026 Library Service | Hệ thống quản lý thư viện
+            </footer>
+        </main>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/dashboard.js"></script>
+</body>
+</html>

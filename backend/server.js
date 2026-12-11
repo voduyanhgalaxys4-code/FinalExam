@@ -3,6 +3,7 @@ require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 const connectDB = require('./config/db');
 
 const authRoutes = require('./routes/authRoutes');
@@ -29,6 +30,10 @@ for (const key of requiredEnv) {
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+// Phuc vu giao dien Website
+app.use('/website', express.static(
+    path.join(__dirname, '../website')
+));
 
 // API routes
 app.use('/api/auth', authRoutes);

@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đặt trước - Library Service</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/management.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span>📚</span>
+                <div>
+                    <strong>LIBRARY</strong>
+                    <small>SERVICE</small>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <p class="nav-heading">TỔNG QUAN</p>
+                <a class="nav-link" href="dashboard.html">▦ Dashboard</a>
+
+                <p class="nav-heading">QUẢN LÝ THƯ VIỆN</p>
+                <a class="nav-link" href="books.html">▤ Quản lý sách</a>
+                <a class="nav-link" href="copies.html">▣ Bản sao sách</a>
+                <a class="nav-link" href="readers.html">♙ Độc giả</a>
+                <a class="nav-link" href="borrow-records.html">⇄ Phiếu mượn</a>
+                <a class="nav-link active" href="reservations.html">▧ Đặt trước</a>
+                <a class="nav-link" href="renewals.html">↻ Gia hạn</a>
+            </nav>
+
+            <button class="logout-button" id="logoutButton">
+                ĐĂNG XUẤT
+            </button>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <h1>Quản lý đặt trước sách</h1>
+                    <p>Tiếp nhận và xử lý yêu cầu đặt trước của độc giả</p>
+                </div>
+
+                <div class="user-info">
+                    <span class="user-avatar">👤</span>
+                    <div>
+                        <strong id="userName">Người dùng</strong>
+                        <small id="userRole">Nhân viên</small>
+                    </div>
+                </div>
+            </header>
+
+            <section class="management-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>DANH SÁCH ĐẶT TRƯỚC</h2>
+                        <p>Thông tin yêu cầu đặt trước sách của độc giả</p>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <input
+                        type="search"
+                        id="searchInput"
+                        placeholder="Tìm theo tên độc giả hoặc tên sách..."
+                    >
+
+                    <select id="statusFilter">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="pending">Chờ xử lý</option>
+                        <option value="approved">Đã duyệt</option>
+                        <option value="rejected">Từ chối</option>
+                        <option value="fulfilled">Đã giao sách</option>
+                        <option value="cancelled">Đã hủy</option>
+                    </select>
+
+                    <button id="refreshButton" class="secondary-button">
+                        LÀM MỚI
+                    </button>
+                </div>
+
+                <p id="messageBox" class="status-message"></p>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>Độc giả</th>
+                                <th>Email</th>
+                                <th>Tên sách</th>
+                                <th>Bản sao</th>
+                                <th>Ngày đặt</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="reservationTableBody">
+                            <tr>
+                                <td colspan="8" class="empty-cell">
+                                    Đang tải dữ liệu...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <footer class="dashboard-footer">
+                © 2026 Library Service | Hệ thống quản lý thư viện
+            </footer>
+        </main>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/management-common.js"></script>
+    <script src="../js/reservations.js"></script>
+</body>
+</html>

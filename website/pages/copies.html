@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bản sao sách - Library Service</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/management.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span>📚</span>
+                <div><strong>LIBRARY</strong><small>SERVICE</small></div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <p class="nav-heading">TỔNG QUAN</p>
+                <a class="nav-link" href="dashboard.html">▦ Dashboard</a>
+                <p class="nav-heading">QUẢN LÝ THƯ VIỆN</p>
+                <a class="nav-link" href="books.html">▤ Quản lý sách</a>
+                <a class="nav-link active" href="copies.html">▣ Bản sao sách</a>
+                <a class="nav-link" href="readers.html">♙ Độc giả</a>
+                <a class="nav-link" href="borrow-records.html">⇄ Phiếu mượn</a>
+                <a class="nav-link" href="reservations.html">▧ Đặt trước</a>
+                <a class="nav-link" href="renewals.html">↻ Gia hạn</a>
+            </nav>
+
+            <button class="logout-button" id="logoutButton">ĐĂNG XUẤT</button>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <h1>Bản sao sách</h1>
+                    <p>Quản lý các bản sách vật lý trong thư viện</p>
+                </div>
+                <div class="user-info">
+                    <span class="user-avatar">👤</span>
+                    <div>
+                        <strong id="userName">Người dùng</strong>
+                        <small id="userRole">Nhân viên</small>
+                    </div>
+                </div>
+            </header>
+
+            <section class="management-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>DANH SÁCH BẢN SAO</h2>
+                        <p>Thông tin mã bản sao và tình trạng sách</p>
+                    </div>
+                    <button id="addCopyButton" class="primary-button">
+                        + THÊM BẢN SAO
+                    </button>
+                </div>
+
+                <div class="toolbar">
+                    <input type="search" id="searchInput"
+                        placeholder="Tìm theo mã bản sao hoặc tên sách...">
+                    <button id="searchButton" class="secondary-button">TÌM KIẾM</button>
+                    <button id="refreshButton" class="secondary-button">LÀM MỚI</button>
+                </div>
+
+                <p id="message" class="status-message"></p>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>Mã bản sao</th>
+                                <th>Tên sách</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="copyTableBody">
+                            <tr><td colspan="5" class="empty-cell">Đang tải dữ liệu...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="management-panel form-panel" id="copyFormPanel" hidden>
+                <div class="panel-heading">
+                    <div>
+                        <h2 id="copyFormTitle">THÊM BẢN SAO</h2>
+                        <p>Nhập thông tin bản sao sách</p>
+                    </div>
+                </div>
+
+                <form id="copyForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="bookId">Sách *</label>
+                            <select id="bookId" required>
+                                <option value="">-- Chọn sách --</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="copyCode">Mã bản sao *</label>
+                            <input id="copyCode" type="text" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="status">Trạng thái</label>
+                            <select id="status">
+                                <option value="available">Có sẵn</option>
+                                <option value="maintenance">Đang bảo trì</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="primary-button" id="saveCopyButton">LƯU</button>
+                        <button type="button" class="secondary-button" id="cancelFormButton">HỦY</button>
+                    </div>
+                </form>
+            </section>
+
+            <footer class="dashboard-footer">© 2026 Library Service</footer>
+        </main>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/management-common.js"></script>
+    <script src="../js/copies.js"></script>
+</body>
+</html>

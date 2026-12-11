@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Độc giả - Library Service</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/management.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span>📚</span>
+                <div>
+                    <strong>LIBRARY</strong>
+                    <small>SERVICE</small>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <p class="nav-heading">TỔNG QUAN</p>
+                <a class="nav-link" href="dashboard.html">▦ Dashboard</a>
+
+                <p class="nav-heading">QUẢN LÝ THƯ VIỆN</p>
+                <a class="nav-link" href="books.html">▤ Quản lý sách</a>
+                <a class="nav-link" href="copies.html">▣ Bản sao sách</a>
+                <a class="nav-link active" href="readers.html">♙ Độc giả</a>
+                <a class="nav-link" href="borrow-records.html">⇄ Phiếu mượn</a>
+                <a class="nav-link" href="reservations.html">▧ Đặt trước</a>
+                <a class="nav-link" href="renewals.html">↻ Gia hạn</a>
+            </nav>
+
+            <button class="logout-button" id="logoutButton">
+                ĐĂNG XUẤT
+            </button>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <h1>Quản lý độc giả</h1>
+                    <p>Quản lý tài khoản người dùng thư viện</p>
+                </div>
+
+                <div class="user-info">
+                    <span class="user-avatar">👤</span>
+                    <div>
+                        <strong id="userName">Người dùng</strong>
+                        <small id="userRole">Nhân viên</small>
+                    </div>
+                </div>
+            </header>
+
+            <section class="management-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>DANH SÁCH ĐỘC GIẢ</h2>
+                        <p>Thông tin tài khoản người dùng thư viện</p>
+                    </div>
+
+                    <button id="addReaderButton" class="primary-button">
+                        + THÊM TÀI KHOẢN
+                    </button>
+                </div>
+
+                <div class="toolbar">
+                    <input
+                        type="search"
+                        id="searchInput"
+                        placeholder="Tìm theo tên, email hoặc số điện thoại..."
+                    >
+
+                    <button id="searchButton" class="secondary-button">
+                        TÌM KIẾM
+                    </button>
+
+                    <button id="refreshButton" class="secondary-button">
+                        LÀM MỚI
+                    </button>
+                </div>
+
+                <p id="messageBox" class="status-message"></p>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>Họ và tên</th>
+                                <th>Email</th>
+                                <th>Số điện thoại</th>
+                                <th>Địa chỉ</th>
+                                <th>Vai trò</th>
+                                <th>Ngày tạo</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="readerTableBody">
+                            <tr>
+                                <td colspan="8" class="empty-cell">
+                                    Đang tải dữ liệu...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="management-panel form-panel"
+                id="readerForm" hidden>
+
+                <div class="panel-heading">
+                    <div>
+                        <h2 id="readerFormTitle">THÊM TÀI KHOẢN</h2>
+                        <p>Nhập thông tin tài khoản</p>
+                    </div>
+                </div>
+
+                <form id="accountForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="name">Họ và tên *</label>
+                            <input id="name" type="text" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email *</label>
+                            <input id="email" type="email" required>
+                        </div>
+
+                        <div class="form-group" id="passwordGroup">
+                            <label for="password">Mật khẩu *</label>
+                            <input id="password" type="password" minlength="6">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone">Số điện thoại</label>
+                            <input id="phone" type="text">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="address">Địa chỉ</label>
+                            <input id="address" type="text">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="role">Vai trò</label>
+                            <select id="role">
+                                <option value="reader">Độc giả</option>
+                                <option value="librarian">Thủ thư</option>
+                                <option value="admin">Quản trị viên</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="saveReaderButton"
+                            class="primary-button">
+                            LƯU TÀI KHOẢN
+                        </button>
+
+                        <button type="button" id="cancelReaderButton"
+                            class="secondary-button">
+                            HỦY
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <footer class="dashboard-footer">
+                © 2026 Library Service | Hệ thống quản lý thư viện
+            </footer>
+        </main>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/management-common.js"></script>
+    <script src="../js/readers.js"></script>
+</body>
+</html>
