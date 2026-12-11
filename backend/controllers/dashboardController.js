@@ -1,4 +1,3 @@
-
 const User = require('../models/User');
 const Book = require('../models/Book');
 const BookCopy = require('../models/BookCopy');
@@ -54,9 +53,10 @@ const getDashboard = async (req, res) => {
             }
         });
     } catch (error) {
+        console.error('Dashboard statistics error:', error);
+
         res.status(500).json({
-            message: 'Unable to retrieve dashboard statistics.',
-            error: error.message
+            message: 'Unable to retrieve dashboard statistics.'
         });
     }
 };
