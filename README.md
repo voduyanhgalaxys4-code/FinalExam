@@ -174,6 +174,7 @@ Mobile không kết nối trực tiếp đến MongoDB mà gửi yêu cầu đ�
 ![Mobile Reservations](screenshots/13-mobile-reservations.png)
 ![Mobile Borrows](screenshots/14-mobile-borrows.png)
 ![Mobile Profile](screenshots/15-mobile-profile.png)
+![Mobile Renewal Approved](screenshots/21-mobile-renewal-approved.png)
 
 ### 9.3. Hình ảnh kiểm thử Postman
 
@@ -183,11 +184,14 @@ Mobile không kết nối trực tiếp đến MongoDB mà gửi yêu cầu đ�
 ![Postman Forbidden](screenshots/19-postman-forbidden.png)
 ![Postman Ownership](screenshots/20-postman-ownership.png)
 
+
 ### 9.4. Triển khai
 
-- Website: Chưa triển khai.
-- Backend API: Chưa triển khai.
-- APK Android: Chưa build.
+- Backend API: https://library-service-api-i422.onrender.com
+- Website Admin: https://library-service-api-i422.onrender.com/website/
+- Android APK: [Tải Library Service APK](https://expo.dev/artifacts/eas/QjbWAGkWC4RUg6Q-t_iN6ZHIys9OlNzZVa8OHIJ4Bms.apk)
+- Expo EAS Build: [Xem thông tin build](https://expo.dev/accounts/voduyanh/projects/mobile/builds/66ecd930-ec2c-4752-8bd1-e222b2f0227f)
+- Android Application ID: `com.voduyanh.mobile`
 
 ## 10. Tài khoản demo
 

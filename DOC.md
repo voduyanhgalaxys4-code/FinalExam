@@ -105,7 +105,7 @@ Các thành phần dùng chung:
 
 Ứng dụng sử dụng AsyncStorage để lưu phiên đăng nhập và JWT.
 
-Mobile đã được chạy và kiểm thử trên Expo Web. APK Android chưa được build.
+Mobile đã được chạy và kiểm thử trên Expo Web. Ứng dụng Android đã được build thành công bằng Expo EAS với định dạng APK, profile preview, Android Application ID `com.voduyanh.mobile`. APK đã được tạo, việc cài đặt và kiểm thử trên thiết bị Android sẽ được thực hiện sau.
 
 ## 6. Quy trình nghiệp vụ
 
@@ -631,22 +631,34 @@ Website và Mobile sử dụng chung Backend và MongoDB.
 
 Dữ liệu được truy xuất qua API nên thay đổi từ một giao diện có thể được giao diện còn lại nhận được khi tải lại dữ liệu.
 
+
 ## 13. Trạng thái bàn giao
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Backend | Đã xây dựng |
+| Backend | Đã xây dựng và triển khai |
 | MongoDB Models | Đã xây dựng |
 | REST API | Đã xây dựng 26 endpoint |
-| Website | Đã xây dựng |
+| MongoDB Atlas | Đã kết nối và đồng bộ dữ liệu |
+| Website | Đã xây dựng và triển khai HTTPS |
 | Mobile React Native | Đã xây dựng |
 | Kiểm thử Expo Web | Đã thực hiện |
+| Kiểm thử tích hợp Website và Mobile | Đã thực hiện |
+| Kiểm thử chức năng gia hạn | Đã thực hiện |
 | README.md | Đã cập nhật |
-| DOC.md | Tài liệu dự án |
-| Postman Collection | Chưa bổ sung |
-| Ảnh chụp màn hình minh chứng | Chưa bổ sung đầy đủ |
-| APK Android | Chưa build |
-| Deploy HTTPS | Chưa triển khai |
+| DOC.md | Đã hoàn thiện |
+| Postman Collection | Đã bổ sung |
+| Ảnh chụp màn hình minh chứng | Đã bổ sung |
+| APK Android | Đã build thành công, chưa kiểm thử cài đặt trên thiết bị |
+| Deploy HTTPS | Đã triển khai Backend và Website |
+
+### 13.1. Địa chỉ triển khai
+
+- Backend API: https://library-service-api-i422.onrender.com
+- Website Admin: https://library-service-api-i422.onrender.com/website/
+- Android APK: https://expo.dev/artifacts/eas/QjbWAGkWC4RUg6Q-t_iN6ZHIys9OlNzZVa8OHIJ4Bms.apk
+- Expo EAS Build: https://expo.dev/accounts/voduyanh/projects/mobile/builds/66ecd930-ec2c-4752-8bd1-e222b2f0227f
+- Android Application ID: `com.voduyanh.mobile`
 
 ## 14. Kết luận
 
@@ -654,4 +666,4 @@ Library Service xây dựng hệ thống quản lý thư viện gồm Backend, W
 
 Các thành phần sử dụng chung REST API, có xác thực JWT và phân quyền theo vai trò. Hệ thống hỗ trợ quản lý sách, bản sao, người dùng, mượn trả, đặt trước và gia hạn.
 
-Dự án đã hoàn thành các chức năng chính và được kiểm thử trong môi trường phát triển. Các hạng mục bàn giao còn thiếu sẽ được bổ sung trước khi hoàn thiện sản phẩm.
+Dự án đã hoàn thành các chức năng chính và được kiểm thử trong môi trường phát triển cũng như môi trường triển khai thực tế. Backend và Website đã được triển khai qua HTTPS, ứng dụng Android đã được build thành công dưới dạng APK. Các chức năng tích hợp giữa Website, Mobile, REST API và MongoDB Atlas đã được kiểm thử. Việc cài đặt và kiểm thử APK trên thiết bị Android sẽ được thực hiện trong bước kiểm thử cuối cùng.
