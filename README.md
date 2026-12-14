@@ -195,6 +195,12 @@ Mobile không kết nối trực tiếp đến MongoDB mà gửi yêu cầu đ�
 
 ## 10. Tài khoản demo
 
-Sử dụng tài khoản demo được cấu hình trong cơ sở dữ liệu để kiểm thử các chức năng đăng nhập và phân quyền.
+Các tài khoản dùng để giảng viên kiểm tra hệ thống Library Service.
 
-Không công khai mật khẩu hoặc JWT secret trong repository.
+| Vai trò | Email | Mật khẩu |
+|---|---|---|
+| Admin | `admin@library.local` | Được cung cấp riêng |
+| Reader | `reader@library.local` | `ReaderDemo@2026` |
+| Reader 2 | `reader2@library.local` | `ReaderDemo2@2026` |
+
+
