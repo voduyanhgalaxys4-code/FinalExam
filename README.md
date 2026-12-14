@@ -1,5 +1,3 @@
-# LIBRARY SERVICE – HỆ THỐNG QUẢN LÝ THƯ VIỆN
-
 ## 1. Thông tin sinh viên
 
 - **Họ và tên:** Võ Duy Anh
@@ -154,10 +152,41 @@ Mobile không kết nối trực tiếp đến MongoDB mà gửi yêu cầu đ�
 ## 9. Tài liệu và minh chứng
 
 - Tài liệu phân tích và thiết kế: [DOC.md](DOC.md)
-- Postman Collection: Chưa bổ sung.
-- Hình ảnh minh chứng: Chưa bổ sung.
-- Website triển khai: Chưa triển khai.
-- Backend API triển khai: Chưa triển khai.
+- Postman Collection: [Library Service API](Library%20Service%20API.postman_collection.json)
+
+### 9.1. Hình ảnh Website Admin
+
+![Đăng nhập](screenshots/01-login.png)
+![Dashboard](screenshots/02-dashboard.png)
+![Quản lý sách](screenshots/03-books.png)
+![Quản lý bản sao sách](screenshots/04-book-copies.png)
+![Quản lý độc giả](screenshots/05-readers.png)
+![Quản lý mượn trả](screenshots/06-borrow-records.png)
+![Quản lý đặt trước](screenshots/07-reservations.png)
+![Quản lý gia hạn](screenshots/08-renewals.png)
+
+### 9.2. Hình ảnh Mobile React Native
+
+![Mobile Login](screenshots/09-mobile-login.png)
+![Mobile Home](screenshots/10-mobile-home.png)
+![Mobile Books](screenshots/11-mobile-books.png)
+![Book Detail](screenshots/12-mobile-book-detail.png)
+![Mobile Reservations](screenshots/13-mobile-reservations.png)
+![Mobile Borrows](screenshots/14-mobile-borrows.png)
+![Mobile Profile](screenshots/15-mobile-profile.png)
+
+### 9.3. Hình ảnh kiểm thử Postman
+
+![Postman Login](screenshots/16-postman-login.png)
+![Postman Books](screenshots/17-postman-books.png)
+![Postman Dashboard](screenshots/18-postman-dashboard.png)
+![Postman Forbidden](screenshots/19-postman-forbidden.png)
+![Postman Ownership](screenshots/20-postman-ownership.png)
+
+### 9.4. Triển khai
+
+- Website: Chưa triển khai.
+- Backend API: Chưa triển khai.
 - APK Android: Chưa build.
 
 ## 10. Tài khoản demo
