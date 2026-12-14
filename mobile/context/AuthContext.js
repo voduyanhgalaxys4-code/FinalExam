@@ -5,7 +5,8 @@ import React, {
   useState,
 } from 'react';
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { storage } from '../services/storage';
+import { cancelDueReminders } from '../services/notifications';
 import {
   login as loginService,
   logout as logoutService,
@@ -20,8 +21,8 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const restoreSession = async () => {
       try {
-        const token = await AsyncStorage.getItem('token');
-        const savedUser = await AsyncStorage.getItem('user');
+        const token = await storage.getItem('token');
+        const savedUser = await storage.getItem('user');
 
         if (token && savedUser) {
           setUser(JSON.parse(savedUser));
@@ -51,6 +52,7 @@ const signIn = async (email, password) => {
   return loggedInUser;
 };
   const signOut = async () => {
+    await cancelDueReminders();
     await logoutService();
     setUser(null);
   };

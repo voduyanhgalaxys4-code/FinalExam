@@ -1,19 +1,28 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { storage } from './storage';
 
 const API_BASE_URL =
   process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5000/api';
 
 export const apiRequest = async (endpoint, options = {}) => {
-  const token = await AsyncStorage.getItem('token');
+  const token = await storage.getItem('token');
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...options.headers,
-    },
-  });
+  let response;
+
+  try {
+    response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options.headers,
+      },
+    });
+  } catch (error) {
+    // fetch chỉ ném lỗi khi không kết nối được (mất mạng, server không phản hồi)
+    throw new Error(
+      'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.'
+    );
+  }
 
   const data = await response.json().catch(() => ({}));
 
@@ -34,14 +43,15 @@ export const login = async (email, password) => {
     throw new Error('Dữ liệu đăng nhập không hợp lệ.');
   }
 
-  await AsyncStorage.setItem('token', result.token);
-  await AsyncStorage.setItem('user', JSON.stringify(result.user));
+  await storage.setItem('token', result.token);
+  await storage.setItem('user', JSON.stringify(result.user));
 
   return result.user;
 };
 
 export const logout = async () => {
-  await AsyncStorage.multiRemove(['token', 'user']);
+  await storage.removeItem('token');
+  await storage.removeItem('user');
 };
 
 export const getBooks = async (search = '') => {

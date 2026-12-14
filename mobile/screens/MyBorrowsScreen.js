@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 
 import { apiRequest } from '../services/api';
+import { syncDueReminders } from '../services/notifications';
 import { COLORS } from '../constants/theme';
 
 const MyBorrowsScreen = () => {
@@ -32,8 +33,26 @@ const MyBorrowsScreen = () => {
         apiRequest('/renewals'),
       ]);
 
-      setRecords(Array.isArray(borrowData) ? borrowData : []);
+      const borrowList = Array.isArray(borrowData) ? borrowData : [];
+
+      setRecords(borrowList);
       setRenewals(Array.isArray(renewalData) ? renewalData : []);
+
+      // Đặt thông báo nhắc hạn trả cho các phiếu đang mượn
+      syncDueReminders(
+        borrowList
+          .filter((record) => record.status === 'active' && record.dueDate)
+          .map((record) => {
+            const copy = record.bookCopyId || record.bookCopy;
+            const book = copy?.bookId || copy?.book;
+
+            return {
+              id: record._id,
+              title: book?.title || record.bookTitle || 'Sách thư viện',
+              dueDate: record.dueDate,
+            };
+          })
+      );
     } catch (err) {
       setError(err.message || 'Không thể tải phiếu mượn.');
     } finally {
