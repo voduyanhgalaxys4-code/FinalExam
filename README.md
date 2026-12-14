@@ -149,6 +149,32 @@ Backend kết nối MongoDB để lưu trữ và truy xuất dữ liệu.
 
 Mobile không kết nối trực tiếp đến MongoDB mà gửi yêu cầu đến Backend thông qua REST API.
 
+### 8.1. Sơ đồ kiến trúc hệ thống
+
+```text
++----------------------+       +----------------------+
+|   Website Admin      |       |   Mobile React Native|
+|   HTML/CSS/JS        |       |   Expo               |
++----------+-----------+       +-----------+----------+
+           |                               |
+           |          REST API             |
+           +---------------+---------------+
+                           |
+                           v
+                +----------------------+
+                |   Backend Node.js    |
+                |   Express.js         |
+                |   Routes / Middleware|
+                |   Controllers         |
+                |   Models (Mongoose)   |
+                +----------+-----------+
+                           |
+                           v
+                +----------------------+
+                |      MongoDB         |
+                |   library_service    |
+                +----------------------+
+
 ## 9. Tài liệu và minh chứng
 
 - Tài liệu phân tích và thiết kế: [DOC.md](DOC.md)

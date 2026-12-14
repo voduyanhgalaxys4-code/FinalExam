@@ -3,7 +3,7 @@
 ## 1. Thông tin sinh viên
 
 - Họ và tên: Võ Duy Anh
-- Lớp: CNTT18A
+- Lớp: CNTT18A04
 - Mã sinh viên: CDCNTT18A04
 - Tên dự án: Library Service – Hệ thống quản lý thư viện
 
@@ -416,6 +416,248 @@ Các API cần JWT được gửi kèm header:
 
 Tổng số API: **26 endpoint**.
 
+### 9.9. API Contract chi tiết
+
+#### Quy ước chung
+
+- Base URL local: `http://localhost:5000/api`
+- Base URL production: `https://library-service-api-i422.onrender.com/api`
+- Dữ liệu gửi và nhận sử dụng định dạng JSON.
+- Các API yêu cầu đăng nhập sử dụng Header:
+
+```http
+Authorization: Bearer <token>
+Content-Type: application/json
+```
+
+- `:id` là MongoDB ObjectId của tài nguyên.
+- Quyền truy cập được kiểm tra tại Backend. Reader chỉ được truy cập dữ liệu của chính mình theo quy tắc nghiệp vụ.
+
+#### 1. Authentication
+
+| Method | Endpoint | Tham số / Request Body | Quyền | Response thành công |
+|---|---|---|---|---|
+| POST | /auth/login | `email`, `password` | Công khai | 200: message, token, user |
+| GET | /auth/me | Không có | Đã đăng nhập | 200: thông tin người dùng hiện tại |
+
+Ví dụ Request đăng nhập:
+
+```json
+{
+  "email": "reader@library.local",
+  "password": "ReaderDemo@2026"
+}
+```
+
+Ví dụ Response đăng nhập:
+
+```json
+{
+  "message": "Login successful.",
+  "token": "<JWT_TOKEN>",
+  "user": {
+    "id": "<USER_ID>",
+    "name": "Nguyen Van An",
+    "email": "reader@library.local",
+    "role": "reader"
+  }
+}
+```
+
+#### 2. Users
+
+| Method | Endpoint | Tham số / Request Body | Quyền | Response thành công |
+|---|---|---|---|---|
+| GET | /users | Không có | Admin, Librarian | 200: danh sách người dùng |
+| POST | /users | `name, email, password, role, phone, address` | Admin | 201: người dùng vừa tạo |
+| GET | /users/:id | Path: id | Admin, Librarian | 200: thông tin người dùng |
+| PUT | /users/:id | Path: id; body gồm `name, email, role, phone, address` | Admin | 200: người dùng sau cập nhật |
+| DELETE | /users/:id | Path: id | Admin | 200: thông báo xóa |
+
+Ví dụ tạo người dùng:
+
+```json
+{
+  "name": "Nguyen Van An",
+  "email": "reader@example.com",
+  "password": "Reader123",
+  "role": "reader",
+  "phone": "0900000000",
+  "address": "Nha Trang"
+}
+```
+
+Response tạo người dùng không chứa trường password.
+
+#### 3. Books
+
+| Method | Endpoint | Tham số / Request Body | Quyền | Response thành công |
+|---|---|---|---|---|
+| GET | /books | Query: `search`, `category` | Đã đăng nhập | 200: danh sách sách |
+| GET | /books/:id | Path: id | Đã đăng nhập | 200: thông tin sách |
+| POST | /books | `title, author, category, publisher, publishYear, description, coverImage` | Admin, Librarian | 201: sách vừa tạo |
+| PUT | /books/:id | Path: id; các trường sách cần cập nhật | Admin, Librarian | 200: sách sau cập nhật |
+| DELETE | /books/:id | Path: id | Admin | 200: thông báo xóa |
+
+Ví dụ tạo sách:
+
+```json
+{
+  "title": "Lap Trinh NodeJS",
+  "author": "Nguyen Van A",
+  "category": "Cong nghe thong tin",
+  "publisher": "Nha xuat ban",
+  "publishYear": 2025,
+  "description": "Sach hoc lap trinh",
+  "coverImage": ""
+}
+```
+
+Ví dụ Response:
+
+```json
+{
+  "message": "Book created successfully.",
+  "book": {
+    "_id": "<BOOK_ID>",
+    "title": "Lap Trinh NodeJS",
+    "author": "Nguyen Van A",
+    "category": "Cong nghe thong tin"
+  }
+}
+```
+
+#### 4. Book Copies
+
+| Method | Endpoint | Tham số / Request Body | Quyền | Response thành công |
+|---|---|---|---|---|
+| GET | /book-copies | Query: `status`, `bookId` | Đã đăng nhập | 200: danh sách bản sao |
+| POST | /book-copies | `bookId, copyCode` | Admin, Librarian | 201: bản sao vừa tạo |
+| PUT | /book-copies/:id | Path: id; body: `status` | Admin, Librarian | 200: bản sao sau cập nhật |
+
+Các giá trị status hợp lệ: `available`, `reserved`, `borrowed`, `maintenance`, `lost`.
+
+Ví dụ tạo bản sao:
+
+```json
+{
+  "bookId": "<BOOK_ID>",
+  "copyCode": "BOOK-001"
+}
+```
+
+#### 5. Borrow Records
+
+| Method | Endpoint | Tham số / Request Body | Quyền | Response thành công |
+|---|---|---|---|---|
+| GET | /borrow-records | Query: `userId`, `status` | Đã đăng nhập | 200: danh sách phiếu mượn |
+| GET | /borrow-records/:id | Path: id | Đã đăng nhập; Reader chỉ xem phiếu của mình | 200: chi tiết phiếu mượn |
+| POST | /borrow-records | `userId, bookCopyId, dueDate` | Admin, Librarian | 201: phiếu mượn vừa tạo |
+| PUT | /borrow-records/:id/return | Path: id | Admin, Librarian | 200: phiếu mượn sau khi trả |
+
+Giá trị status lọc: `active`, `returned`.
+
+Ví dụ tạo phiếu mượn:
+
+```json
+{
+  "userId": "<USER_ID>",
+  "bookCopyId": "<BOOK_COPY_ID>",
+  "dueDate": "2027-02-05"
+}
+```
+
+#### 6. Reservations
+
+| Method | Endpoint | Tham số / Request Body | Quyền | Response thành công |
+|---|---|---|---|---|
+| GET | /reservations | Query: `userId`, `status` | Đã đăng nhập; Reader chỉ xem dữ liệu của mình | 200: danh sách đặt trước |
+| POST | /reservations | `bookId` | Reader | 201: yêu cầu đặt trước |
+| PUT | /reservations/:id | Path: id; body: `status`, có thể có `dueDate` khi hoàn tất | Reader sở hữu yêu cầu hoặc Admin, Librarian | 200: yêu cầu sau xử lý |
+
+Ví dụ tạo yêu cầu đặt trước:
+
+```json
+{
+  "bookId": "<BOOK_ID>"
+}
+```
+
+Các giá trị status: `pending`, `approved`, `rejected`, `cancelled`, `fulfilled`.
+
+Reader chỉ được hủy yêu cầu đặt trước của mình khi trạng thái là `pending` hoặc `approved`. Admin và Librarian có thể duyệt, từ chối hoặc hoàn tất yêu cầu theo trạng thái hiện tại.
+
+Khi hoàn tất yêu cầu, Backend có thể nhận thêm `dueDate`. Nếu không gửi, Backend sử dụng hạn trả mặc định theo nghiệp vụ.
+
+#### 7. Renewals
+
+| Method | Endpoint | Tham số / Request Body | Quyền | Response thành công |
+|---|---|---|---|---|
+| GET | /renewals | Query: `userId`, `status` | Đã đăng nhập; Reader chỉ xem dữ liệu của mình | 200: danh sách yêu cầu gia hạn |
+| POST | /renewals | `borrowRecordId, requestedDueDate` | Reader | 201: yêu cầu gia hạn vừa tạo |
+| PUT | /renewals/:id | Path: id; body: `status` | Admin, Librarian | 200: yêu cầu sau xử lý |
+
+Ví dụ gửi yêu cầu gia hạn:
+
+```json
+{
+  "borrowRecordId": "<BORROW_RECORD_ID>",
+  "requestedDueDate": "2027-02-05"
+}
+```
+
+Giá trị status khi xử lý: `approved`, `rejected`. Yêu cầu mới có trạng thái `pending`.
+
+#### 8. Dashboard
+
+| Method | Endpoint | Tham số / Request Body | Quyền | Response thành công |
+|---|---|---|---|---|
+| GET | /dashboard | Không có | Admin, Librarian | 200: thống kê tổng quan |
+
+Response thống kê gồm:
+
+- `totalUsers`
+- `totalReaders`
+- `totalBooks`
+- `totalCopies`
+- `availableCopies`
+- `borrowedCopies`
+- `activeBorrows`
+- `overdueBorrows`
+- `pendingReservations`
+- `pendingRenewals`
+
+#### 9. Mã HTTP và xử lý lỗi
+
+| HTTP Status | Ý nghĩa | Trường hợp sử dụng |
+|---|---|---|
+| 200 | OK | Truy vấn, cập nhật hoặc xử lý thành công |
+| 201 | Created | Tạo tài nguyên thành công |
+| 400 | Bad Request | Thiếu dữ liệu, sai định dạng hoặc tham số không hợp lệ |
+| 401 | Unauthorized | Chưa đăng nhập hoặc token không hợp lệ |
+| 403 | Forbidden | Không đủ quyền hoặc truy cập dữ liệu người khác |
+| 404 | Not Found | Không tìm thấy tài nguyên hoặc endpoint |
+| 409 | Conflict | Dữ liệu trùng lặp hoặc thao tác không phù hợp trạng thái |
+| 500 | Internal Server Error | Lỗi xử lý phía máy chủ |
+
+Response lỗi có dạng JSON:
+
+```json
+{
+  "message": "Error message"
+}
+```
+
+#### 10. Nguyên tắc kiểm soát truy cập
+
+- Mật khẩu người dùng được băm bằng bcrypt trước khi lưu vào MongoDB.
+- JWT được sử dụng để xác thực người dùng.
+- Các API nghiệp vụ yêu cầu đăng nhập được bảo vệ bằng `authMiddleware`.
+- Các thao tác quản trị được giới hạn bằng `roleMiddleware` và kiểm tra quyền tại Controller.
+- Reader chỉ được xem và thao tác trên dữ liệu thuộc tài khoản của mình theo quy tắc nghiệp vụ.
+- Backend kiểm tra dữ liệu đầu vào, ObjectId, trạng thái nghiệp vụ và quyền truy cập trước khi xử lý.
+- Không trả về trường mật khẩu trong dữ liệu người dùng gửi cho Client.
+
 ## 10. Cấu trúc thư mục dự án
 
 ```text
@@ -444,72 +686,31 @@ FinalExam/
 │   │   ├── Reservation.js
 │   │   └── User.js
 │   ├── routes/
-│   │   ├── authRoutes.js
-│   │   ├── bookCopyRoutes.js
-│   │   ├── bookRoutes.js
-│   │   ├── borrowRecordRoutes.js
-│   │   ├── dashboardRoutes.js
-│   │   ├── renewalRoutes.js
-│   │   ├── reservationRoutes.js
-│   │   └── userRoutes.js
 │   ├── scripts/
-│   │   └── seedAdmin.js
-│   ├── package.json
-│   └── server.js
-│
-├── website/
-│   ├── css/
-│   │   ├── dashboard.css
-│   │   ├── management.css
-│   │   └── style.css
-│   ├── js/
-│   │   ├── api.js
-│   │   ├── auth.js
-│   │   ├── books.js
-│   │   ├── borrow-records.js
-│   │   ├── copies.js
-│   │   ├── dashboard.js
-│   │   ├── management-common.js
-│   │   ├── readers.js
-│   │   ├── renewals.js
-│   │   └── reservations.js
-│   ├── pages/
-│   │   ├── books.html
-│   │   ├── borrow-records.html
-│   │   ├── copies.html
-│   │   ├── dashboard.html
-│   │   ├── readers.html
-│   │   ├── renewals.html
-│   │   └── reservations.html
-│   └── index.html
+│   ├── server.js
+│   └── package.json
 │
 ├── mobile/
 │   ├── components/
-│   │   ├── CustomButton.js
-│   │   └── CustomInput.js
-│   ├── constants/
-│   │   └── theme.js
 │   ├── context/
-│   │   └── AuthContext.js
 │   ├── navigation/
-│   │   └── AppNavigator.js
 │   ├── screens/
-│   │   ├── BookDetailScreen.js
-│   │   ├── BooksScreen.js
-│   │   ├── HomeScreen.js
-│   │   ├── LoginScreen.js
-│   │   ├── MyBorrowsScreen.js
-│   │   ├── MyReservationsScreen.js
-│   │   └── ProfileScreen.js
 │   ├── services/
-│   │   └── api.js
+│   ├── theme/
 │   ├── App.js
-│   ├── app.json
 │   └── package.json
 │
+├── website/
+│   ├── assets/
+│   ├── css/
+│   ├── js/
+│   ├── pages/
+│   └── index.html
+│
+├── screenshots/
 ├── DOC.md
 ├── README.md
-└── .gitignore
+└── Library Service API.postman_collection.json
 ```
 
 ## 11. Cài đặt và chạy dự án
@@ -517,7 +718,7 @@ FinalExam/
 ### 11.1. Yêu cầu môi trường
 
 - Node.js và npm.
-- MongoDB Server.
+- MongoDB Server hoặc MongoDB Atlas.
 - Git.
 - Trình duyệt web.
 - Expo CLI thông qua npx.
@@ -631,7 +832,6 @@ Website và Mobile sử dụng chung Backend và MongoDB.
 
 Dữ liệu được truy xuất qua API nên thay đổi từ một giao diện có thể được giao diện còn lại nhận được khi tải lại dữ liệu.
 
-
 ## 13. Trạng thái bàn giao
 
 | Hạng mục | Trạng thái |
@@ -646,7 +846,7 @@ Dữ liệu được truy xuất qua API nên thay đổi từ một giao diện
 | Kiểm thử tích hợp Website và Mobile | Đã thực hiện |
 | Kiểm thử chức năng gia hạn | Đã thực hiện |
 | README.md | Đã cập nhật |
-| DOC.md | Đã hoàn thiện |
+| DOC.md | Đã hoàn thiện nội dung |
 | Postman Collection | Đã bổ sung |
 | Ảnh chụp màn hình minh chứng | Đã bổ sung |
 | APK Android | Đã build thành công, chưa kiểm thử cài đặt trên thiết bị |
@@ -666,4 +866,4 @@ Library Service xây dựng hệ thống quản lý thư viện gồm Backend, W
 
 Các thành phần sử dụng chung REST API, có xác thực JWT và phân quyền theo vai trò. Hệ thống hỗ trợ quản lý sách, bản sao, người dùng, mượn trả, đặt trước và gia hạn.
 
-Dự án đã hoàn thành các chức năng chính và được kiểm thử trong môi trường phát triển cũng như môi trường triển khai thực tế. Backend và Website đã được triển khai qua HTTPS, ứng dụng Android đã được build thành công dưới dạng APK. Các chức năng tích hợp giữa Website, Mobile, REST API và MongoDB Atlas đã được kiểm thử. Việc cài đặt và kiểm thử APK trên thiết bị Android sẽ được thực hiện trong bước kiểm thử cuối cùng.
+Dự án đã hoàn thành các chức năng chính và được kiểm thử trong môi trường phát triển cũng như môi trường triển khai thực tế. Backend và Website đã được triển khai qua HTTPS, ứng dụng Android đã được build thành công dưới dạng APK. Các chức năng tích hợp giữa Website, Mobile, REST API và MongoDB Atlas đã được kiểm thử. Việc cài đặt và kiểm thử APK trên thiết bị Android chưa được thực hiện.
