@@ -1,1339 +1,1824 @@
 {
-  "info": {
-    "_postman_id": "154ed042-8a6e-486a-82d7-62b82c56d332",
-    "name": "Library Service API",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "60791709",
-    "_collection_link": "https://go.postman.co/collection/60791709-154ed042-8a6e-486a-82d7-62b82c56d332?source=collection_link"
-  },
-  "item": [
-    {
-      "name": "Login",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "const data = pm.response.json();",
-              "",
-              "if (data.token) {",
-              "    pm.environment.set(\"token\", data.token);",
-              "    console.log(\"Đã lưu token thành công\");",
-              "}"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"email\": \"reader@library.local\",\r\n  \"password\": \"ReaderDemo@2026\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/auth/login",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "auth",
-            "login"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Get Current User",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{token}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:5000/api/auth/me",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "5000",
-          "path": [
-            "api",
-            "auth",
-            "me"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Get Books",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{token}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:5000/api/books",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "5000",
-          "path": [
-            "api",
-            "books"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Search Books",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{token}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:5000/api/books?search=Dế%20Mèn",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "5000",
-          "path": [
-            "api",
-            "books"
-          ],
-          "query": [
-            {
-              "key": "search",
-              "value": "Dế%20Mèn"
-            }
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Get Book Detail",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{token}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:5000/api/books/6b1b609723b1ac381eca21e7",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "5000",
-          "path": [
-            "api",
-            "books",
-            "6b1b609723b1ac381eca21e7"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Get Book Copies",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{token}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:5000/api/book-copies",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "5000",
-          "path": [
-            "api",
-            "book-copies"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Get Borrow Records",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{token}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:5000/api/reservations",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "5000",
-          "path": [
-            "api",
-            "reservations"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Get Renewals",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{token}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:5000/api/dashboard",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "5000",
-          "path": [
-            "api",
-            "dashboard"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Admin Login",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "const data = pm.response.json();",
-              "",
-              "if (data.token) {",
-              "    pm.environment.set(\"adminToken\", data.token);",
-              "}"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"email\": \"admin@library.local\",\r\n  \"password\": \"LibraryAdmin@2026\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "http://localhost:5000/api/auth/login",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "5000",
-          "path": [
-            "api",
-            "auth",
-            "login"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Get Dashboard",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:5000/api/dashboard",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "5000",
-          "path": [
-            "api",
-            "dashboard"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Get Users",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:5000/api/users",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "5000",
-          "path": [
-            "api",
-            "users"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Create Book",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n    \"title\": \"Lap Trinh NodeJS\",\r\n    \"author\": \"Nguyen Van A\",\r\n    \"category\": \"Cong nghe thong tin\",\r\n    \"publisher\": \"NXB Giao Duc\",\r\n    \"publishedYear\": 2024\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/books",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "books"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Update Book",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "PUT",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n    \"title\": \"Lap Trinh NodeJS\",\r\n    \"author\": \"Nguyen Van A\",\r\n    \"category\": \"Cong nghe thong tin\",\r\n    \"publisher\": \"NXB Giao Duc\",\r\n    \"publishYear\": 2024\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/books/6b1f3c28ad0b5371166f2d9a",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "books",
-            "6b1f3c28ad0b5371166f2d9a"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Delete Test Book",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "DELETE",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/books/6b1f3c28ad0b5371166f2d9a",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "books",
-            "6b1f3c28ad0b5371166f2d9a"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Create Book Copy",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n    \"bookId\": \"6b1b609723b1ac381eca21e7\",\r\n    \"copyCode\": \"DEMENT-TEST-001\",\r\n    \"status\": \"available\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/book-copies",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "book-copies"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Update Book Copy",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "PUT",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n    \"status\": \"maintenance\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/book-copies/6b1f3cfdad0b5371166f2d9b",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "book-copies",
-            "6b1f3cfdad0b5371166f2d9b"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Delete Test Book Copy",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "DELETE",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/book-copies/6b1f3cfdad0b5371166f2d9b",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "book-copies",
-            "6b1f3cfdad0b5371166f2d9b"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Get Book Copies Admin",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/book-copies",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "book-copies"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Create Reader",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Reader Test\",\r\n    \"email\": \"readertest@library.local\",\r\n    \"password\": \"ReaderTest@2026\",\r\n    \"role\": \"reader\",\r\n    \"phone\": \"0900000003\",\r\n    \"address\": \"Nha Trang\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/users",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "users"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Update Reader",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "PUT",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Reader Test Updated\",\r\n    \"phone\": \"0900000099\",\r\n    \"address\": \"Cam Ranh\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/users/6b1f3dc2ad0b5371166f2d9c",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "users",
-            "6b1f3dc2ad0b5371166f2d9c"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Delete Test Reader",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "DELETE",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/users/6b1f3dc2ad0b5371166f2d9c",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "users",
-            "6b1f3dc2ad0b5371166f2d9c"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Create Borrow Record",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n    \"userId\": \"6b1b60bf23b1ac381eca21e9\",\r\n    \"bookCopyId\": \"6b1ba96ac70907b1df100f28\",\r\n    \"dueDate\": \"2027-01-14\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/borrow-records",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "borrow-records"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Return Book",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "PUT",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/borrow-records/6b1f3e5dad0b5371166f2d9d/return",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "borrow-records",
-            "6b1f3e5dad0b5371166f2d9d",
-            "return"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Return Book Again",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "PUT",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/borrow-records/6b1f3e5dad0b5371166f2d9d/return",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "borrow-records",
-            "6b1f3e5dad0b5371166f2d9d",
-            "return"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Get Active Borrow Records",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/borrow-records?status=active",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "borrow-records"
-          ],
-          "query": [
-            {
-              "key": "status",
-              "value": "active"
-            }
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Get Borrow Record Detail",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/borrow-records/6b1b77ef78d121ac296f61e6",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "borrow-records",
-            "6b1b77ef78d121ac296f61e6"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Create Reservation",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{token}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n    \"bookId\": \"6b1ba763c70907b1df100f27\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/reservations",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "reservations"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Approve Reservation",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "PUT",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n    \"status\": \"approved\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/reservations/6b1f401dad0b5371166f2d9e",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "reservations",
-            "6b1f401dad0b5371166f2d9e"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Fulfill Reservation",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "PUT",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n    \"status\": \"fulfilled\",\r\n    \"dueDate\": \"2027-01-28\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/reservations/6b1f401dad0b5371166f2d9e",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "reservations",
-            "6b1f401dad0b5371166f2d9e"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Get Borrow Records After Reservation",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{token}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/borrow-records",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "borrow-records"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Reader Access Dashboard",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{token}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/dashboard",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "dashboard"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Reader Access Other Borrow Record",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{token}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/borrow-records/6b1f4074ad0b5371166f2d9f",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "borrow-records",
-            "6b1f4074ad0b5371166f2d9f"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Login Reader 2",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "const data = pm.response.json();",
-              "",
-              "if (data.token) {",
-              "    pm.environment.set(\"reader2Token\", data.token);",
-              "    console.log(\"Reader 2 token saved\");",
-              "}"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n    \"email\": \"reader2@library.local\",\r\n    \"password\": \"ReaderDemo2@2026\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/auth/login",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "auth",
-            "login"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Reader 2 Access Reader 1 Borrow Record",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{reader2Token}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/borrow-records/6b1f4074ad0b5371166f2d9f",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "borrow-records",
-            "6b1f4074ad0b5371166f2d9f"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Reader 2 Access Reader 1 Reservation",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{reader2Token}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/reservations",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "reservations"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Get Book Copies After Reservation",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/book-copies",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "book-copies"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Filter Available Book Copies",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/book-copies?status=available",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "book-copies"
-          ],
-          "query": [
-            {
-              "key": "status",
-              "value": "available"
-            }
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Filter Active Borrow Records",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/borrow-records?status=active",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "borrow-records"
-          ],
-          "query": [
-            {
-              "key": "status",
-              "value": "active"
-            }
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Filter Pending Reservations",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/reservations?status=pending",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "reservations"
-          ],
-          "query": [
-            {
-              "key": "status",
-              "value": "pending"
-            }
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Filter Pending Renewals",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/renewals?status=pending",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "renewals"
-          ],
-          "query": [
-            {
-              "key": "status",
-              "value": "pending"
-            }
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Get Invalid Book Detail",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{adminToken}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/books/000000000000000000000000",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "books",
-            "000000000000000000000000"
-          ]
-        }
-      },
-      "response": []
-    }
-  ]
+	"info": {
+		"_postman_id": "154ed042-8a6e-486a-82d7-62b82c56d332",
+		"name": "Library Service API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "60791709",
+		"description": "Library Service API.\n\n1. Import file này vào Postman.\n2. Biến `baseUrl` mặc định trỏ tới bản deploy; chạy local thì đổi thành http://localhost:5000/api.\n3. Điền `adminPassword` (tab Variables) rồi chạy lần lượt từ trên xuống bằng Collection Runner.\nCác request Login tự lưu token; các request Create tự lưu ID cho Update/Delete/Return phía sau."
+	},
+	"item": [
+		{
+			"name": "Login",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Đăng nhập thành công (200)\", () => pm.response.to.have.status(200));",
+							"const data = pm.response.json();",
+							"pm.test(\"Có token\", () => pm.expect(data.token).to.be.a(\"string\"));",
+							"if (data.token) pm.collectionVariables.set(\"token\", data.token);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"email\": \"reader@library.local\",\r\n  \"password\": \"ReaderDemo@2026\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/auth/login",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"auth",
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Current User",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/auth/me",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"auth",
+						"me"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Get Books",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/books",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"books"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Search Books",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/books?search=Dế Mèn",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"books"
+					],
+					"query": [
+						{
+							"key": "search",
+							"value": "Dế Mèn"
+						}
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Get Book Detail",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/books/{{demoBookId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"books",
+						"{{demoBookId}}"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Get Book Copies",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/book-copies",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"book-copies"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Get Borrow Records (Reader)",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/borrow-records",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"borrow-records"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Get Renewals (Reader)",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/renewals",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"renewals"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Admin Login",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Đăng nhập thành công (200)\", () => pm.response.to.have.status(200));",
+							"const data = pm.response.json();",
+							"pm.test(\"Có token\", () => pm.expect(data.token).to.be.a(\"string\"));",
+							"if (data.token) pm.collectionVariables.set(\"adminToken\", data.token);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"email\": \"{{adminEmail}}\",\r\n  \"password\": \"{{adminPassword}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/auth/login",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"auth",
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Dashboard",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/dashboard",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"dashboard"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Get Users",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/users",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"users"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Create Book",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"title\": \"Lap Trinh NodeJS\",\r\n    \"author\": \"Nguyen Van A\",\r\n    \"category\": \"Cong nghe thong tin\",\r\n    \"publisher\": \"NXB Giao Duc\",\r\n    \"publishedYear\": 2024\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/books",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"books"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+							"const data = pm.response.json();",
+							"pm.collectionVariables.set(\"bookId\", data?.book?._id);"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Update Book",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"title\": \"Lap Trinh NodeJS\",\r\n    \"author\": \"Nguyen Van A\",\r\n    \"category\": \"Cong nghe thong tin\",\r\n    \"publisher\": \"NXB Giao Duc\",\r\n    \"publishYear\": 2024\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/books/{{bookId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"books",
+						"{{bookId}}"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Delete Test Book",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/books/{{bookId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"books",
+						"{{bookId}}"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Create Book Copy",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"bookId\": \"{{demoBookId}}\",\r\n    \"copyCode\": \"DEMENT-TEST-001\",\r\n    \"status\": \"available\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/book-copies",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"book-copies"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+							"const data = pm.response.json();",
+							"pm.collectionVariables.set(\"copyId\", data?.copy?._id);"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Update Book Copy",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"status\": \"maintenance\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/book-copies/{{copyId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"book-copies",
+						"{{copyId}}"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Delete Test Book Copy",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/book-copies/{{copyId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"book-copies",
+						"{{copyId}}"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Get Book Copies Admin",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/book-copies",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"book-copies"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Create Reader",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"name\": \"Reader Test\",\r\n    \"email\": \"readertest@library.local\",\r\n    \"password\": \"ReaderTest@2026\",\r\n    \"role\": \"reader\",\r\n    \"phone\": \"0900000003\",\r\n    \"address\": \"Nha Trang\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/users",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"users"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+							"const data = pm.response.json();",
+							"pm.collectionVariables.set(\"readerId\", data?.user?.id);"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Update Reader",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"name\": \"Reader Test Updated\",\r\n    \"phone\": \"0900000099\",\r\n    \"address\": \"Cam Ranh\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/users/{{readerId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"users",
+						"{{readerId}}"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Delete Test Reader",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/users/{{readerId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"users",
+						"{{readerId}}"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Create Borrow Record",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"userId\": \"{{demoUserId}}\",\r\n    \"bookCopyId\": \"{{demoCopyId}}\",\r\n    \"dueDate\": \"2027-01-14\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/borrow-records",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"borrow-records"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+							"const data = pm.response.json();",
+							"pm.collectionVariables.set(\"recordId\", data?.record?._id);"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Return Book",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PUT",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/borrow-records/{{recordId}}/return",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"borrow-records",
+						"{{recordId}}",
+						"return"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Return Book Again",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PUT",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/borrow-records/{{recordId}}/return",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"borrow-records",
+						"{{recordId}}",
+						"return"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([400, 409]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Get Active Borrow Records",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/borrow-records?status=active",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"borrow-records"
+					],
+					"query": [
+						{
+							"key": "status",
+							"value": "active"
+						}
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Get Borrow Record Detail",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/borrow-records/{{demoRecordId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"borrow-records",
+						"{{demoRecordId}}"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Create Reservation",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"bookId\": \"{{demoReservationBookId}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/reservations",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"reservations"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+							"const data = pm.response.json();",
+							"pm.collectionVariables.set(\"reservationId\", data?.reservation?._id);"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Approve Reservation",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"status\": \"approved\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/reservations/{{reservationId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"reservations",
+						"{{reservationId}}"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Fulfill Reservation",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"status\": \"fulfilled\",\r\n    \"dueDate\": \"2027-01-28\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/reservations/{{reservationId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"reservations",
+						"{{reservationId}}"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Get Borrow Records After Reservation",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/borrow-records",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"borrow-records"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Reader Access Dashboard",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/dashboard",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"dashboard"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Reader Access Other Borrow Record",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/borrow-records/{{foreignRecordId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"borrow-records",
+						"{{foreignRecordId}}"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([403, 404]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Login Reader 2",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Đăng nhập thành công (200)\", () => pm.response.to.have.status(200));",
+							"const data = pm.response.json();",
+							"pm.test(\"Có token\", () => pm.expect(data.token).to.be.a(\"string\"));",
+							"if (data.token) pm.collectionVariables.set(\"reader2Token\", data.token);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"email\": \"reader2@library.local\",\r\n    \"password\": \"ReaderDemo2@2026\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/auth/login",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"auth",
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Reader 2 Access Reader 1 Borrow Record",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{reader2Token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/borrow-records/{{foreignRecordId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"borrow-records",
+						"{{foreignRecordId}}"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([403, 404]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Reader 2 Access Reader 1 Reservation",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{reader2Token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/reservations",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"reservations"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const list = pm.response.json();",
+							"pm.test(\"Không thấy đặt trước của reader 1\", () => {",
+							"  const arr = Array.isArray(list) ? list : (list.reservations || []);",
+							"  pm.expect(arr.map(x => x._id)).to.not.include(pm.collectionVariables.get(\"reservationId\"));",
+							"});"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Get Book Copies After Reservation",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/book-copies",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"book-copies"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Filter Available Book Copies",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/book-copies?status=available",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"book-copies"
+					],
+					"query": [
+						{
+							"key": "status",
+							"value": "available"
+						}
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Filter Active Borrow Records",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/borrow-records?status=active",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"borrow-records"
+					],
+					"query": [
+						{
+							"key": "status",
+							"value": "active"
+						}
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Filter Pending Reservations",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/reservations?status=pending",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"reservations"
+					],
+					"query": [
+						{
+							"key": "status",
+							"value": "pending"
+						}
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Filter Pending Renewals",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/renewals?status=pending",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"renewals"
+					],
+					"query": [
+						{
+							"key": "status",
+							"value": "pending"
+						}
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Get Invalid Book Detail",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{adminToken}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/books/000000000000000000000000",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"books",
+						"000000000000000000000000"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([400, 404]));"
+						]
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://library-service-api-i422.onrender.com/api",
+			"type": "default"
+		},
+		{
+			"key": "adminEmail",
+			"value": "admin@library.local",
+			"type": "default"
+		},
+		{
+			"key": "adminPassword",
+			"value": "DIEN_MAT_KHAU_ADMIN",
+			"type": "default"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "adminToken",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "reader2Token",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "bookId",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "copyId",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "readerId",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "recordId",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "reservationId",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "demoBookId",
+			"value": "6b1b609723b1ac381eca21e7",
+			"type": "default"
+		},
+		{
+			"key": "demoReservationBookId",
+			"value": "6b1ba763c70907b1df100f27",
+			"type": "default"
+		},
+		{
+			"key": "demoUserId",
+			"value": "6b1b60bf23b1ac381eca21e9",
+			"type": "default"
+		},
+		{
+			"key": "demoCopyId",
+			"value": "6b1ba96ac70907b1df100f28",
+			"type": "default"
+		},
+		{
+			"key": "demoRecordId",
+			"value": "6b1b77ef78d121ac296f61e6",
+			"type": "default"
+		},
+		{
+			"key": "foreignRecordId",
+			"value": "6b1f4074ad0b5371166f2d9f",
+			"type": "default"
+		}
+	]
 }

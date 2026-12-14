@@ -12,9 +12,14 @@ const getBooks = async (req, res) => {
         const filter = {};
 
         if (search) {
+            // Escape ký tự đặc biệt để tránh regex injection
+            const keyword = String(search)
+                .slice(0, 100)
+                .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
             filter.$or = [
-                { title: { $regex: search, $options: 'i' } },
-                { author: { $regex: search, $options: 'i' } }
+                { title: { $regex: keyword, $options: 'i' } },
+                { author: { $regex: keyword, $options: 'i' } }
             ];
         }
 

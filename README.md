@@ -30,7 +30,9 @@ Hệ thống gồm Website dành cho nhân viên thư viện, ứng dụng React
 - React Native
 - Expo
 - React Navigation
-- AsyncStorage
+- expo-secure-store (lưu token mã hóa trên Android)
+- expo-notifications (thông báo cục bộ nhắc hạn trả sách)
+- AsyncStorage (chỉ dùng khi chạy Expo Web)
 
 ## 4. Chức năng chính
 
@@ -49,6 +51,7 @@ Hệ thống gồm Website dành cho nhân viên thư viện, ứng dụng React
 - Xem chi tiết sách.
 - Đặt trước và theo dõi trạng thái đặt trước.
 - Xem sách đang mượn và hạn trả.
+- Nhận thông báo nhắc hạn trả sách (trước 1 ngày và đúng ngày hạn, lúc 8:00).
 - Xem lịch sử mượn/trả.
 - Gửi yêu cầu gia hạn.
 - Xem thông tin cá nhân.
@@ -94,7 +97,21 @@ cd backend
 npm install
 ```
 
-Tạo file `.env` trong thư mục `backend` và cấu hình các biến môi trường cần thiết, bao gồm cổng chạy, chuỗi kết nối MongoDB và JWT secret.
+Sao chép `backend/.env.example` thành `backend/.env` rồi điền giá trị thật:
+
+| Biến | Ý nghĩa |
+|---|---|
+| `MONGODB_URI` | Chuỗi kết nối MongoDB (bắt buộc) |
+| `JWT_SECRET` | Khóa ký JWT (bắt buộc) |
+| `PORT` | Cổng chạy, mặc định 5000 |
+| `JWT_EXPIRES_IN` | Thời hạn token, mặc định `1d` |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Chỉ dùng cho `npm run seed:admin` |
+
+Tạo tài khoản admin đầu tiên:
+
+```bash
+npm run seed:admin
+```
 
 Khởi động Backend:
 
@@ -127,19 +144,37 @@ cd mobile
 npm install
 ```
 
-Tạo file `.env` trong thư mục `mobile`:
+Sao chép `mobile/.env.example` thành `mobile/.env` và chọn địa chỉ API phù hợp:
 
 ```env
 EXPO_PUBLIC_API_URL=http://localhost:5000/api
 ```
 
-Khởi động Expo:
+Chạy trên trình duyệt (Expo Web):
 
 ```bash
 npx expo start --web
 ```
 
-Mở địa chỉ Expo Web được hiển thị trong Terminal để sử dụng ứng dụng trên trình duyệt.
+Chạy trên Android thật hoặc máy ảo: đổi `EXPO_PUBLIC_API_URL` thành IP máy tính trong cùng mạng (ví dụ `http://192.168.1.10:5000/api`) hoặc địa chỉ Render, rồi:
+
+```bash
+npx expo start --android
+```
+
+> Lưu ý: thông báo nhắc hạn và lưu token mã hóa chỉ hoạt động trên Android/iOS, không hoạt động trên Expo Web.
+
+### 7.5. Build APK
+
+```bash
+npm install -g eas-cli
+eas login
+eas build --platform android --profile preview
+```
+
+Profile `preview` và `production` trong `mobile/eas.json` đã cấu hình sẵn `EXPO_PUBLIC_API_URL` trỏ tới Render (file `mobile/.env` không được đẩy lên EAS vì nằm trong `.gitignore`).
+
+Sau khi build xong, tải file APK từ đường dẫn EAS, cài lên thiết bị Android và đăng nhập bằng tài khoản Reader ở mục 10.
 
 ## 8. Kết nối hệ thống
 
@@ -179,7 +214,7 @@ Mobile không kết nối trực tiếp đến MongoDB mà gửi yêu cầu đ�
 ## 9. Tài liệu và minh chứng
 
 - Tài liệu phân tích và thiết kế: [DOC.md](DOC.md)
-- Postman Collection: [Library Service API](Library%20Service%20API.postman_collection.json)
+- Postman Collection: [Library Service API](Library%20Service%20API.postman_collection.json). Import vào Postman, điền biến `adminPassword`, đổi `baseUrl` nếu chạy local, rồi chạy bằng Collection Runner từ trên xuống.
 
 ### 9.1. Hình ảnh Website Admin
 
