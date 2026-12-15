@@ -3,7 +3,7 @@
 ## 1. Thông tin sinh viên
 
 - Họ và tên: Võ Duy Anh
-- Lớp: CNTT18A04
+- Lớp: CNTT18A
 - Mã sinh viên: CDCNTT18A04
 - Tên dự án: Library Service – Hệ thống quản lý thư viện
 
