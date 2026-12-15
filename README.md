@@ -1,3 +1,7 @@
+# Library Service – Hệ thống quản lý thư viện
+
+Bài tập dự án cuối môn: Website, ứng dụng Android và Backend REST API dùng chung (NodeJS – Express – MongoDB – React Native Expo).
+
 ## 1. Thông tin sinh viên
 
 - **Họ và tên:** Võ Duy Anh
@@ -60,10 +64,12 @@ Hệ thống gồm Website dành cho nhân viên thư viện, ứng dụng React
 
 ```text
 FinalExam/
-├── backend/
-├── website/
-├── mobile/
-├── DOC.md
+├── backend/        # Node.js, Express, MongoDB (REST API)
+├── website/        # Website quản trị (HTML, CSS, JavaScript)
+├── mobile/         # Ứng dụng React Native (Expo)
+├── screenshots/    # Ảnh minh chứng
+├── DOC.md          # Thiết kế CSDL, API Contract
+├── Library Service API.postman_collection.json
 ├── README.md
 └── .gitignore
 ```
@@ -251,9 +257,17 @@ Mobile không kết nối trực tiếp đến MongoDB mà gửi yêu cầu đ�
 
 - Backend API: https://library-service-api-i422.onrender.com
 - Website Admin: https://library-service-api-i422.onrender.com/website/
-- Android APK: [Tải Library Service APK](https://expo.dev/artifacts/eas/QjbWAGkWC4RUg6Q-t_iN6ZHIys9OlNzZVa8OHIJ4Bms.apk)
-- Expo EAS Build: [Xem thông tin build](https://expo.dev/accounts/voduyanh/projects/mobile/builds/66ecd930-ec2c-4752-8bd1-e222b2f0227f)
+- Android APK (mở link trên điện thoại Android rồi bấm Install): [Tải Library Service APK](https://expo.dev/accounts/voduyanh/projects/mobile/builds/f9bf158c-696c-46b9-a1da-e94b3ac7e7a1)
+- Expo EAS Build: [Xem thông tin build](https://expo.dev/accounts/voduyanh/projects/mobile/builds/f9bf158c-696c-46b9-a1da-e94b3ac7e7a1)
 - Android Application ID: `com.voduyanh.mobile`
+
+### 9.5. Kiểm thử trên thiết bị Android
+
+APK build từ profile `preview` đã được cài và kiểm thử trên điện thoại Android thật:
+
+- Đăng nhập bằng tài khoản Reader; tài khoản không phải Reader (ví dụ Admin) bị từ chối với thông báo "Ứng dụng chỉ dành cho tài khoản độc giả".
+- Ngắt wifi rồi thao tác: ứng dụng hiện thông báo "Không thể kết nối đến máy chủ" và không bị thoát; bật lại mạng, tải lại thì dữ liệu hiển thị bình thường.
+- Dữ liệu dùng chung với Website thông qua cùng Backend và MongoDB.
 
 ## 10. Tài khoản demo
 
@@ -261,8 +275,11 @@ Các tài khoản dùng để giảng viên kiểm tra hệ thống Library Serv
 
 | Vai trò | Email | Mật khẩu |
 |---|---|---|
-| Admin | `admin@library.local` | 01202787864a |
+| Admin | `admin@library.local` | `01202787864a` |
 | Reader | `reader@library.local` | `ReaderDemo@2026` |
 | Reader 2 | `reader2@library.local` | `ReaderDemo2@2026` |
 
+Lưu ý khi kiểm tra:
 
+- Website Admin dùng tài khoản **Admin**. Ứng dụng Android chỉ dành cho **Reader**, nên đăng nhập bằng Admin trên Android sẽ bị từ chối.
+- Backend chạy trên gói miễn phí của Render nên có thể "ngủ" khi không dùng. Lần truy cập đầu tiên có thể mất 30 đến 60 giây; hãy mở trước địa chỉ Backend API rồi chờ tải xong mới đăng nhập.

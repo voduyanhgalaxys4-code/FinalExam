@@ -771,7 +771,7 @@ cd mobile
 npm install
 ```
 
-Tạo file `.env` trong thư mục mobile:
+Sao chép `mobile/.env.example` thành `mobile/.env` và chọn địa chỉ API:
 
 ```env
 EXPO_PUBLIC_API_URL=http://localhost:5000/api
@@ -785,7 +785,19 @@ npx expo start --web
 
 Mở địa chỉ Local được Expo hiển thị trong CMD.
 
-Lưu ý: Mobile đang được kiểm thử trên trình duyệt cùng máy tính với Backend. Khi chạy trên thiết bị Android thật, cần thay `localhost` bằng địa chỉ IP LAN của máy tính chạy Backend.
+Chạy trên Android thật hoặc máy ảo: đổi `localhost` thành IP LAN của máy tính chạy Backend (ví dụ `http://192.168.1.10:5000/api`) hoặc địa chỉ Backend đã deploy, rồi chạy `npx expo start --android`.
+
+Lưu ý: lưu token mã hóa (expo-secure-store) và thông báo nhắc hạn chỉ hoạt động trên Android/iOS, không hoạt động trên Expo Web.
+
+### 11.5. Build APK
+
+```cmd
+npm install -g eas-cli
+eas login
+eas build --platform android --profile preview
+```
+
+Profile `preview` và `production` trong `mobile/eas.json` đã cấu hình sẵn `EXPO_PUBLIC_API_URL` trỏ tới Backend đã deploy, vì file `mobile/.env` không được đưa lên EAS. Giá trị mặc định trong `mobile/services/api.js` cũng là địa chỉ Backend đã deploy, không phải `localhost`.
 
 ## 12. Kiểm thử hệ thống
 
@@ -827,11 +839,26 @@ Các nội dung đã được kiểm tra trong quá trình phát triển:
 - Xem thông tin cá nhân.
 - Kiểm tra dữ liệu trả về từ API.
 
+Kiểm thử trên thiết bị Android thật (APK build từ profile `preview`):
+
+- Cài APK và đăng nhập bằng tài khoản Reader; tài khoản không phải Reader bị từ chối với thông báo "Ứng dụng chỉ dành cho tài khoản độc giả".
+- Ngắt wifi rồi thao tác: ứng dụng hiện thông báo "Không thể kết nối đến máy chủ" và không bị thoát; bật lại mạng, tải lại thì dữ liệu hiển thị bình thường.
+
 ### 12.4. Kiểm tra tích hợp
 
 Website và Mobile sử dụng chung Backend và MongoDB.
 
 Dữ liệu được truy xuất qua API nên thay đổi từ một giao diện có thể được giao diện còn lại nhận được khi tải lại dữ liệu.
+
+### 12.5. Postman Collection
+
+File `Library Service API.postman_collection.json` nằm ở thư mục gốc repository, import trực tiếp vào Postman:
+
+- Biến collection `baseUrl` mặc định trỏ tới Backend đã deploy; chạy local thì đổi thành `http://localhost:5000/api`.
+- Điền biến `adminPassword` (tab Variables) trước khi chạy.
+- Các request Login tự lưu token (`token`, `adminToken`, `reader2Token`); các request Create tự lưu ID (`bookId`, `copyId`, `readerId`, `recordId`, `reservationId`) để dùng cho Update, Delete, Return phía sau.
+- Mỗi request có kiểm tra mã trạng thái. Chạy bằng Collection Runner từ trên xuống.
+- Các ID dữ liệu demo (`demoBookId`, `demoUserId`, `demoCopyId`, `demoRecordId`, `foreignRecordId`) là biến riêng, cần sửa nếu dữ liệu trên MongoDB thay đổi.
 
 ## 13. Trạng thái bàn giao
 
@@ -848,17 +875,19 @@ Dữ liệu được truy xuất qua API nên thay đổi từ một giao diện
 | Kiểm thử chức năng gia hạn | Đã thực hiện |
 | README.md | Đã cập nhật |
 | DOC.md | Đã hoàn thiện nội dung |
-| Postman Collection | Đã bổ sung |
+| Postman Collection | Đã bổ sung, có biến collection và test script |
 | Ảnh chụp màn hình minh chứng | Đã bổ sung |
-| APK Android | Đã build thành công, chưa kiểm thử cài đặt trên thiết bị |
+| APK Android | Đã build, cài đặt và kiểm thử trên thiết bị Android thật (đăng nhập Reader, báo lỗi khi mất mạng) |
+| Thông báo nhắc hạn trả sách | Đã xây dựng (thông báo cục bộ, đặt lịch khi mở màn hình Sách đang mượn) |
+| Lưu token trên Android | Dùng expo-secure-store |
 | Deploy HTTPS | Đã triển khai Backend và Website |
 
 ### 13.1. Địa chỉ triển khai
 
 - Backend API: https://library-service-api-i422.onrender.com
 - Website Admin: https://library-service-api-i422.onrender.com/website/
-- Android APK: https://expo.dev/artifacts/eas/QjbWAGkWC4RUg6Q-t_iN6ZHIys9OlNzZVa8OHIJ4Bms.apk
-- Expo EAS Build: https://expo.dev/accounts/voduyanh/projects/mobile/builds/66ecd930-ec2c-4752-8bd1-e222b2f0227f
+- Android APK (mở trên điện thoại Android, bấm Install): https://expo.dev/accounts/voduyanh/projects/mobile/builds/f9bf158c-696c-46b9-a1da-e94b3ac7e7a1
+- Expo EAS Build: https://expo.dev/accounts/voduyanh/projects/mobile/builds/f9bf158c-696c-46b9-a1da-e94b3ac7e7a1
 - Android Application ID: `com.voduyanh.mobile`
 
 ## 14. Kết luận
@@ -867,4 +896,4 @@ Library Service xây dựng hệ thống quản lý thư viện gồm Backend, W
 
 Các thành phần sử dụng chung REST API, có xác thực JWT và phân quyền theo vai trò. Hệ thống hỗ trợ quản lý sách, bản sao, người dùng, mượn trả, đặt trước và gia hạn.
 
-Dự án đã hoàn thành các chức năng chính và được kiểm thử trong môi trường phát triển cũng như môi trường triển khai thực tế. Backend và Website đã được triển khai qua HTTPS, ứng dụng Android đã được build thành công dưới dạng APK. Các chức năng tích hợp giữa Website, Mobile, REST API và MongoDB Atlas đã được kiểm thử. Việc cài đặt và kiểm thử APK trên thiết bị Android chưa được thực hiện.
+Dự án đã hoàn thành các chức năng chính và được kiểm thử trong môi trường phát triển cũng như môi trường triển khai thực tế. Backend và Website đã được triển khai qua HTTPS, ứng dụng Android đã được build thành công dưới dạng APK. Các chức năng tích hợp giữa Website, Mobile, REST API và MongoDB Atlas đã được kiểm thử. APK đã được cài đặt và kiểm thử trên thiết bị Android: đăng nhập tài khoản Reader, gọi API qua HTTPS và xử lý lỗi khi mất kết nối mạng.
