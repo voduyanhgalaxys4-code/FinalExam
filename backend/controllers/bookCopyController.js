@@ -2,6 +2,7 @@
 const mongoose = require('mongoose');
 const BookCopy = require('../models/BookCopy');
 const Book = require('../models/Book');
+const BorrowRecord = require('../models/BorrowRecord');
 
 // Lấy danh sách bản sao sách
 const getBookCopies = async (req, res) => {
@@ -178,8 +179,73 @@ const updateBookCopy = async (req, res) => {
     }
 };
 
+// Xóa bản sao sách
+const deleteBookCopy = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                message: 'Invalid book copy ID.'
+            });
+        }
+
+        const copy = await BookCopy.findById(id);
+
+        if (!copy) {
+            return res.status(404).json({
+                message: 'Book copy not found.'
+            });
+        }
+
+        if (copy.status === 'borrowed') {
+            return res.status(409).json({
+                message: 'Cannot delete a borrowed book copy.'
+            });
+        }
+
+        if (copy.status === 'reserved') {
+            return res.status(409).json({
+                message: 'Cannot delete a reserved book copy.'
+            });
+        }
+
+        const activeBorrow = await BorrowRecord.exists({
+            bookCopyId: copy._id,
+            status: 'active'
+        });
+
+        if (activeBorrow) {
+            return res.status(409).json({
+                message: 'Cannot delete a book copy with an active borrow record.'
+            });
+        }
+
+        const deletedCopy = await BookCopy.findOneAndDelete({
+            _id: id,
+            status: { $nin: ['borrowed', 'reserved'] }
+        });
+
+        if (!deletedCopy) {
+            return res.status(409).json({
+                message: 'Book copy status changed and cannot be deleted.'
+            });
+        }
+
+        return res.status(200).json({
+            message: 'Book copy deleted successfully.'
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: 'Unable to delete book copy.',
+            error: error.message
+        });
+    }
+};
+
 module.exports = {
     getBookCopies,
     createBookCopy,
-    updateBookCopy
+    updateBookCopy,
+    deleteBookCopy
 };

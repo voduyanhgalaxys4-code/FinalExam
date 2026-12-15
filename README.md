@@ -255,7 +255,7 @@ Mobile không kết nối trực tiếp đến MongoDB mà gửi yêu cầu đ�
 
 ### 9.4. Triển khai
 
-- Backend API: https://library-service-api-i422.onrender.com
+- Backend API: https://library-service-api-i422.onrender.com/api
 - Website Admin: https://library-service-api-i422.onrender.com/website/
 - Android APK (mở link trên điện thoại Android rồi bấm Install): [Tải Library Service APK](https://expo.dev/accounts/voduyanh/projects/mobile/builds/f9bf158c-696c-46b9-a1da-e94b3ac7e7a1)
 - Expo EAS Build: [Xem thông tin build](https://expo.dev/accounts/voduyanh/projects/mobile/builds/f9bf158c-696c-46b9-a1da-e94b3ac7e7a1)
@@ -276,13 +276,13 @@ APK build từ profile `preview` đã được cài và kiểm thử trên đi�
 
 ## 10. Tài khoản demo
 
-Các tài khoản dùng để giảng viên kiểm tra hệ thống Library Service.
+Các tài khoản dùng để giảng viên kiểm tra hệ thống Library Service (mật khẩu thật không lưu công khai trên Git; lấy trong `backend/.env` hoặc tài liệu nộp bài riêng).
 
 | Vai trò | Email | Mật khẩu |
 |---|---|---|
-| Admin | `admin@library.local` | `01202787864a` |
-| Reader | `reader@library.local` | `ReaderDemo@2026` |
-| Reader 2 | `reader2@library.local` | `ReaderDemo2@2026` |
+| Admin | `admin@library.local` | `<ADMIN_PASSWORD trong backend/.env>` |
+| Reader | `reader@library.local` | `<READER_DEMO_PASSWORD>` |
+| Reader 2 | `reader2@library.local` | `<READER2_DEMO_PASSWORD>` |
 
 Lưu ý khi kiểm tra:
 
@@ -314,7 +314,7 @@ Website dành cho `admin` và `librarian`. Ứng dụng Android chỉ dành cho 
 
 ## 12. Danh sách API
 
-Tổng cộng 26 API (tính theo cặp phương thức và đường dẫn). Mô tả chi tiết dữ liệu request, response và mã lỗi xem trong [DOC.md](DOC.md). "Đăng nhập" nghĩa là chỉ cần có token hợp lệ.
+Tổng cộng 27 API (tính theo cặp phương thức và đường dẫn). Mô tả chi tiết dữ liệu request, response và mã lỗi xem trong [DOC.md](DOC.md). "Đăng nhập" nghĩa là chỉ cần có token hợp lệ.
 
 | Phương thức | Đường dẫn | Chức năng | Quyền |
 |---|---|---|---|
@@ -333,7 +333,8 @@ Tổng cộng 26 API (tính theo cặp phương thức và đường dẫn). Mô
 | GET | `/api/book-copies` | Danh sách bản sách | Đăng nhập |
 | POST | `/api/book-copies` | Thêm bản sách | admin, librarian |
 | PUT | `/api/book-copies/:id` | Sửa bản sách | admin, librarian |
-| GET | `/api/borrow-records` | Danh sách phiếu mượn (độc giả chỉ thấy của mình) | Đăng nhập |
+| DELETE | `/api/book-copies/:id` | Xóa bản sách (chặn nếu đang mượn/đặt trước) | admin |
+| GET | `/api/borrow-records` | Danh sách phiếu mượn (độc giả chỉ thấy của mình; truyền `userId` khác trả `403`) | Đăng nhập |
 | POST | `/api/borrow-records` | Tạo phiếu mượn | admin, librarian |
 | GET | `/api/borrow-records/:id` | Xem phiếu mượn (độc giả chỉ xem của mình) | Đăng nhập |
 | PUT | `/api/borrow-records/:id/return` | Trả sách | admin, librarian |

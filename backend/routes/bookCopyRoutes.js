@@ -5,7 +5,8 @@ const router = express.Router();
 const {
     getBookCopies,
     createBookCopy,
-    updateBookCopy
+    updateBookCopy,
+    deleteBookCopy
 } = require('../controllers/bookCopyController');
 
 const authMiddleware = require('../middleware/authMiddleware');
@@ -21,5 +22,8 @@ router.post('/', roleMiddleware('admin', 'librarian'), createBookCopy);
 
 // Admin và Librarian được cập nhật tình trạng
 router.put('/:id', roleMiddleware('admin', 'librarian'), updateBookCopy);
+
+// Chỉ Admin được xóa bản sách
+router.delete('/:id', roleMiddleware('admin'), deleteBookCopy);
 
 module.exports = router;

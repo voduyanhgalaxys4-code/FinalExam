@@ -53,7 +53,7 @@ Hệ thống có ba vai trò:
 ### Phân quyền theo chức năng
 
 - Sách: cả ba vai trò được xem; Admin và Librarian được thêm, sửa; Admin được xóa.
-- Bản sao sách: cả ba vai trò được xem; Admin và Librarian được thêm, sửa.
+- Bản sao sách: cả ba vai trò được xem; Admin và Librarian được thêm, sửa; Admin được xóa (chặn xóa khi bản sao đang mượn hoặc đặt trước).
 - Phiếu mượn: người đọc chỉ xem dữ liệu của mình; nhân viên thư viện quản lý mượn và trả.
 - Đặt trước: Reader gửi và hủy yêu cầu của mình; nhân viên xử lý yêu cầu.
 - Gia hạn: Reader gửi yêu cầu; Admin và Librarian phê duyệt hoặc từ chối.
@@ -383,6 +383,7 @@ Các API cần JWT được gửi kèm header:
 | GET | /book-copies | Danh sách bản sao |
 | POST | /book-copies | Thêm bản sao |
 | PUT | /book-copies/:id | Cập nhật bản sao |
+| DELETE | /book-copies/:id | Xóa bản sao |
 
 ### 9.5. Borrow Records
 
@@ -415,7 +416,7 @@ Các API cần JWT được gửi kèm header:
 |---|---|---|
 | GET | /dashboard | Thống kê tổng quan |
 
-Tổng số API: **26 endpoint**.
+Tổng số API: **27 endpoint**.
 
 ### 9.9. API Contract chi tiết
 
@@ -446,7 +447,7 @@ Ví dụ Request đăng nhập:
 ```json
 {
   "email": "reader@library.local",
-  "password": "ReaderDemo@2026"
+  "password": "<READER_PASSWORD>"
 }
 ```
 
@@ -535,6 +536,7 @@ Ví dụ Response:
 | GET | /book-copies | Query: `status`, `bookId` | Đã đăng nhập | 200: danh sách bản sao |
 | POST | /book-copies | `bookId, copyCode` | Admin, Librarian | 201: bản sao vừa tạo |
 | PUT | /book-copies/:id | Path: id; body: `status` | Admin, Librarian | 200: bản sao sau cập nhật |
+| DELETE | /book-copies/:id | Path: id | Admin | 200: thông báo xóa (409 nếu đang `borrowed`/`reserved`) |
 
 Các giá trị status hợp lệ: `available`, `reserved`, `borrowed`, `maintenance`, `lost`.
 
@@ -551,7 +553,7 @@ Ví dụ tạo bản sao:
 
 | Method | Endpoint | Tham số / Request Body | Quyền | Response thành công |
 |---|---|---|---|---|
-| GET | /borrow-records | Query: `userId`, `status` | Đã đăng nhập | 200: danh sách phiếu mượn |
+| GET | /borrow-records | Query: `userId`, `status` | Đã đăng nhập; Reader chỉ xem phiếu của mình (truyền `userId` khác trả `403`) | 200: danh sách phiếu mượn |
 | GET | /borrow-records/:id | Path: id | Đã đăng nhập; Reader chỉ xem phiếu của mình | 200: chi tiết phiếu mượn |
 | POST | /borrow-records | `userId, bookCopyId, dueDate` | Admin, Librarian | 201: phiếu mượn vừa tạo |
 | PUT | /borrow-records/:id/return | Path: id | Admin, Librarian | 200: phiếu mượn sau khi trả |
@@ -852,13 +854,14 @@ Dữ liệu được truy xuất qua API nên thay đổi từ một giao diện
 
 ### 12.5. Postman Collection
 
-File `Library Service API.postman_collection.json` nằm ở thư mục gốc repository, import trực tiếp vào Postman:
+File `Library Service API.postman_collection.json` nằm ở thư mục gốc repository, import trực tiếp vào Postman hoặc chạy tự động bằng Newman:
 
-- Biến collection `baseUrl` mặc định trỏ tới Backend đã deploy; chạy local thì đổi thành `http://localhost:5000/api`.
-- Điền biến `adminPassword` (tab Variables) trước khi chạy.
+- Biến collection `baseUrl` mặc định trỏ tới `https://library-service-api-i422.onrender.com/api`; chạy local thì đổi thành `http://localhost:5000/api` (hoặc truyền `--env-var "baseUrl=http://localhost:5000/api"` khi chạy Newman).
+- Điền biến `adminPassword` (tab Variables trong Postman hoặc `--env-var "adminPassword=..."` khi chạy Newman) trước khi chạy.
 - Các request Login tự lưu token (`token`, `adminToken`, `reader2Token`); các request Create tự lưu ID (`bookId`, `copyId`, `readerId`, `recordId`, `reservationId`) để dùng cho Update, Delete, Return phía sau.
-- Mỗi request có kiểm tra mã trạng thái. Chạy bằng Collection Runner từ trên xuống.
-- Các ID dữ liệu demo (`demoBookId`, `demoUserId`, `demoCopyId`, `demoRecordId`, `foreignRecordId`) là biến riêng, cần sửa nếu dữ liệu trên MongoDB thay đổi.
+- `Create Book Copy` dùng mã bản sao động `DEMENT-TEST-{{$timestamp}}` và xóa lại ở `Delete Test Book Copy` (`DELETE /api/book-copies/:id`); `Get Book Copies Admin` tự động chọn bản sao `available` cho `Create Borrow Record`.
+- Biến `foreignRecordId` trỏ tới phiếu mượn của tài khoản khác Reader 1 (Reader 2) để kiểm tra `403` cho `Reader Access Other Borrow Record`, còn `Reader 2 Access Reader 1 Borrow Record` kiểm tra `403` trên `demoRecordId` (phiếu mượn của Reader 1).
+- Chạy bằng Collection Runner từ trên xuống hoặc bằng lệnh: `npx newman run "Library Service API.postman_collection.json" --env-var "baseUrl=http://localhost:5000/api" --env-var "adminPassword=<ADMIN_PASSWORD>"`.
 
 ## 13. Trạng thái bàn giao
 
@@ -866,7 +869,7 @@ File `Library Service API.postman_collection.json` nằm ở thư mục gốc re
 |---|---|
 | Backend | Đã xây dựng và triển khai |
 | MongoDB Models | Đã xây dựng |
-| REST API | Đã xây dựng 26 endpoint |
+| REST API | Đã xây dựng 27 endpoint |
 | MongoDB Atlas | Đã kết nối và đồng bộ dữ liệu |
 | Website | Đã xây dựng và triển khai HTTPS |
 | Mobile React Native | Đã xây dựng |
@@ -884,7 +887,7 @@ File `Library Service API.postman_collection.json` nằm ở thư mục gốc re
 
 ### 13.1. Địa chỉ triển khai
 
-- Backend API: https://library-service-api-i422.onrender.com
+- Backend API: https://library-service-api-i422.onrender.com/api
 - Website Admin: https://library-service-api-i422.onrender.com/website/
 - Android APK (mở trên điện thoại Android, bấm Install): https://expo.dev/accounts/voduyanh/projects/mobile/builds/f9bf158c-696c-46b9-a1da-e94b3ac7e7a1
 - Expo EAS Build: https://expo.dev/accounts/voduyanh/projects/mobile/builds/f9bf158c-696c-46b9-a1da-e94b3ac7e7a1

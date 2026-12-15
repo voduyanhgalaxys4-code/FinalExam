@@ -11,6 +11,15 @@ const getBorrowRecords = async (req, res) => {
 
         // Reader chỉ được xem phiếu mượn của mình
         if (req.user.role === 'reader') {
+            if (
+                req.query.userId &&
+                req.query.userId !== req.user.id
+            ) {
+                return res.status(403).json({
+                    message: 'You cannot view another reader’s borrow records.'
+                });
+            }
+
             filter.userId = req.user.id;
         } else if (req.query.userId) {
             if (!mongoose.isValidObjectId(req.query.userId)) {

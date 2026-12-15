@@ -16,9 +16,9 @@
 						"type": "text/javascript",
 						"exec": [
 							"pm.test(\"Đăng nhập thành công (200)\", () => pm.response.to.have.status(200));",
-							"const data = pm.response.json();",
-							"pm.test(\"Có token\", () => pm.expect(data.token).to.be.a(\"string\"));",
-							"if (data.token) pm.collectionVariables.set(\"token\", data.token);"
+							"const resData = pm.response.json();",
+							"pm.test(\"Có token\", () => pm.expect(resData.token).to.be.a(\"string\"));",
+							"if (resData.token) pm.collectionVariables.set(\"token\", resData.token);"
 						]
 					}
 				}
@@ -81,7 +81,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -119,7 +122,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -163,7 +169,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -202,7 +211,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -240,7 +252,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -278,7 +293,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -316,7 +334,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -331,9 +352,9 @@
 						"type": "text/javascript",
 						"exec": [
 							"pm.test(\"Đăng nhập thành công (200)\", () => pm.response.to.have.status(200));",
-							"const data = pm.response.json();",
-							"pm.test(\"Có token\", () => pm.expect(data.token).to.be.a(\"string\"));",
-							"if (data.token) pm.collectionVariables.set(\"adminToken\", data.token);"
+							"const resData = pm.response.json();",
+							"pm.test(\"Có token\", () => pm.expect(resData.token).to.be.a(\"string\"));",
+							"if (resData.token) pm.collectionVariables.set(\"adminToken\", resData.token);"
 						]
 					}
 				}
@@ -395,7 +416,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -433,7 +457,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -481,8 +508,8 @@
 						"type": "text/javascript",
 						"exec": [
 							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([201]));",
-							"const data = pm.response.json();",
-							"pm.collectionVariables.set(\"bookId\", data?.book?._id);"
+							"const resData = pm.response.json();",
+							"pm.collectionVariables.set(\"bookId\", resData?.book?._id);"
 						]
 					}
 				}
@@ -530,7 +557,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -569,7 +599,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -592,7 +625,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n    \"bookId\": \"{{demoBookId}}\",\r\n    \"copyCode\": \"DEMENT-TEST-001\",\r\n    \"status\": \"available\"\r\n}",
+					"raw": "{\r\n    \"bookId\": \"{{demoBookId}}\",\r\n    \"copyCode\": \"DEMENT-TEST-{{$timestamp}}\",\r\n    \"status\": \"available\"\r\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -617,8 +650,8 @@
 						"type": "text/javascript",
 						"exec": [
 							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([201]));",
-							"const data = pm.response.json();",
-							"pm.collectionVariables.set(\"copyId\", data?.copy?._id);"
+							"const resData = pm.response.json();",
+							"pm.collectionVariables.set(\"copyId\", resData?.copy?._id);"
 						]
 					}
 				}
@@ -666,7 +699,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -705,7 +741,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -743,7 +782,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -791,8 +833,8 @@
 						"type": "text/javascript",
 						"exec": [
 							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([201]));",
-							"const data = pm.response.json();",
-							"pm.collectionVariables.set(\"readerId\", data?.user?.id);"
+							"const resData = pm.response.json();",
+							"pm.collectionVariables.set(\"readerId\", resData?.user?.id);"
 						]
 					}
 				}
@@ -840,7 +882,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -879,7 +924,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -927,8 +975,8 @@
 						"type": "text/javascript",
 						"exec": [
 							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([201]));",
-							"const data = pm.response.json();",
-							"pm.collectionVariables.set(\"recordId\", data?.record?._id);"
+							"const resData = pm.response.json();",
+							"pm.collectionVariables.set(\"recordId\", resData?.record?._id);"
 						]
 					}
 				}
@@ -968,7 +1016,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -1052,7 +1103,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -1091,7 +1145,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -1139,8 +1196,8 @@
 						"type": "text/javascript",
 						"exec": [
 							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([201]));",
-							"const data = pm.response.json();",
-							"pm.collectionVariables.set(\"reservationId\", data?.reservation?._id);"
+							"const resData = pm.response.json();",
+							"pm.collectionVariables.set(\"reservationId\", resData?.reservation?._id);"
 						]
 					}
 				}
@@ -1188,7 +1245,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -1236,7 +1296,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -1274,7 +1337,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -1366,9 +1432,9 @@
 						"type": "text/javascript",
 						"exec": [
 							"pm.test(\"Đăng nhập thành công (200)\", () => pm.response.to.have.status(200));",
-							"const data = pm.response.json();",
-							"pm.test(\"Có token\", () => pm.expect(data.token).to.be.a(\"string\"));",
-							"if (data.token) pm.collectionVariables.set(\"reader2Token\", data.token);"
+							"const resData = pm.response.json();",
+							"pm.test(\"Có token\", () => pm.expect(resData.token).to.be.a(\"string\"));",
+							"if (resData.token) pm.collectionVariables.set(\"reader2Token\", resData.token);"
 						]
 					}
 				}
@@ -1414,13 +1480,13 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "{{baseUrl}}/borrow-records/{{foreignRecordId}}",
+					"raw": "{{baseUrl}}/borrow-records/{{demoRecordId}}",
 					"host": [
 						"{{baseUrl}}"
 					],
 					"path": [
 						"borrow-records",
-						"{{foreignRecordId}}"
+						"{{demoRecordId}}"
 					]
 				}
 			},
@@ -1470,6 +1536,9 @@
 						"type": "text/javascript",
 						"exec": [
 							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);",
 							"const list = pm.response.json();",
 							"pm.test(\"Không thấy đặt trước của reader 1\", () => {",
 							"  const arr = Array.isArray(list) ? list : (list.reservations || []);",
@@ -1512,7 +1581,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -1556,7 +1628,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -1600,7 +1675,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -1644,7 +1722,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -1688,7 +1769,10 @@
 					"script": {
 						"type": "text/javascript",
 						"exec": [
-							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+							"pm.test(\"Mã trạng thái hợp lệ\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const copies = pm.response.json();",
+							"const availableCopy = Array.isArray(copies) ? copies.find(c => c.status === \"available\") : null;",
+							"if (availableCopy) pm.collectionVariables.set(\"demoCopyId\", availableCopy._id);"
 						]
 					}
 				}
@@ -1797,7 +1881,7 @@
 		},
 		{
 			"key": "demoReservationBookId",
-			"value": "6b1ba763c70907b1df100f27",
+			"value": "6b1f94442fb81889b3c5e87e",
 			"type": "default"
 		},
 		{
@@ -1807,7 +1891,7 @@
 		},
 		{
 			"key": "demoCopyId",
-			"value": "6b1ba96ac70907b1df100f28",
+			"value": "6b2097d989c5bdfc9dc2efde",
 			"type": "default"
 		},
 		{
@@ -1817,7 +1901,7 @@
 		},
 		{
 			"key": "foreignRecordId",
-			"value": "6b1f4074ad0b5371166f2d9f",
+			"value": "6b2097d989c5bdfc9dc2efdf",
 			"type": "default"
 		}
 	]
