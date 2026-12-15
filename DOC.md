@@ -106,7 +106,7 @@ Các thành phần dùng chung:
 
 Ứng dụng lưu phiên đăng nhập và JWT bằng expo-secure-store (mã hóa bằng Android Keystore). Khi chạy Expo Web, do SecureStore không hỗ trợ nên dùng AsyncStorage. Khi mất kết nối mạng, lớp `apiRequest` trả thông báo tiếng Việt thay vì lỗi hệ thống. Ứng dụng đặt thông báo cục bộ nhắc hạn trả sách lúc 8:00 trước hạn 1 ngày và đúng ngày hạn cho các phiếu đang mượn.
 
-Mobile đã được chạy và kiểm thử trên Expo Web. Ứng dụng Android đã được build thành công bằng Expo EAS với định dạng APK, profile preview, Android Application ID `com.voduyanh.mobile`. APK đã được tạo, việc cài đặt và kiểm thử trên thiết bị Android sẽ được thực hiện sau.
+Mobile đã được chạy và kiểm thử trên Expo Web. Ứng dụng Android đã được build thành công bằng Expo EAS với định dạng APK, profile preview, Android Application ID `com.voduyanh.mobile`. APK đã được cài đặt và kiểm thử trên thiết bị Android thật, bao gồm đăng nhập tài khoản Reader và kiểm tra khả năng xử lý khi mất kết nối mạng.
 
 ## 6. Quy trình nghiệp vụ
 
