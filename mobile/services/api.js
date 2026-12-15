@@ -1,7 +1,12 @@
 import { storage } from './storage';
 
+// Mặc định gọi server đã deploy (HTTPS). Muốn chạy local thì đặt
+// EXPO_PUBLIC_API_URL trong mobile/.env (xem .env.example).
+// Không dùng localhost làm mặc định: trên điện thoại, localhost là chính điện thoại,
+// và Android chặn địa chỉ http:// không mã hóa.
 const API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5000/api';
+  process.env.EXPO_PUBLIC_API_URL ||
+  'https://library-service-api-i422.onrender.com/api';
 
 export const apiRequest = async (endpoint, options = {}) => {
   const token = await storage.getItem('token');
