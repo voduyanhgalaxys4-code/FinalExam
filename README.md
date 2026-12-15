@@ -282,7 +282,7 @@ Các tài khoản dùng để giảng viên kiểm tra hệ thống Library Serv
 |---|---|---|
 | Admin | `admin@library.local` | `01202787864a` |
 | Reader | `reader@library.local` | `ReaderDemo@2026` |
-| Reader 2 | `reader2@library.local` | `<READER2_DEMO_PASSWORD>` |
+| Reader 2 | `reader2@library.local` | `ReaderDemo2@2026` |
 
 Lưu ý khi kiểm tra:
 
