@@ -280,7 +280,7 @@ Các tài khoản dùng để giảng viên kiểm tra hệ thống Library Serv
 
 | Vai trò | Email | Mật khẩu |
 |---|---|---|
-| Admin | `admin@library.local` | `<ADMIN_PASSWORD trong backend/.env>` |
+| Admin | `admin@library.local` | `01202787864a` |
 | Reader | `reader@library.local` | `<READER_DEMO_PASSWORD>` |
 | Reader 2 | `reader2@library.local` | `<READER2_DEMO_PASSWORD>` |
 
