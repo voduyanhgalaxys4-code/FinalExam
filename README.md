@@ -269,6 +269,11 @@ APK build từ profile `preview` đã được cài và kiểm thử trên đi�
 - Ngắt wifi rồi thao tác: ứng dụng hiện thông báo "Không thể kết nối đến máy chủ" và không bị thoát; bật lại mạng, tải lại thì dữ liệu hiển thị bình thường.
 - Dữ liệu dùng chung với Website thông qua cùng Backend và MongoDB.
 
+Ảnh chụp trên điện thoại Android:
+
+![Mobile Android - Trang chủ](screenshots/22-mobile-android-home.png)
+![Mobile Android - Mất kết nối mạng](screenshots/23-mobile-android-offline.png)
+
 ## 10. Tài khoản demo
 
 Các tài khoản dùng để giảng viên kiểm tra hệ thống Library Service.
@@ -283,3 +288,74 @@ Lưu ý khi kiểm tra:
 
 - Website Admin dùng tài khoản **Admin**. Ứng dụng Android chỉ dành cho **Reader**, nên đăng nhập bằng Admin trên Android sẽ bị từ chối.
 - Backend chạy trên gói miễn phí của Render nên có thể "ngủ" khi không dùng. Lần truy cập đầu tiên có thể mất 30 đến 60 giây; hãy mở trước địa chỉ Backend API rồi chờ tải xong mới đăng nhập.
+
+## 11. Phân quyền và bảo mật
+
+### 11.1. Vai trò
+
+| Vai trò | Quyền chính |
+|---|---|
+| `admin` | Toàn quyền: quản lý tài khoản, sách, bản sách, mượn trả, đặt trước, gia hạn, xem dashboard. |
+| `librarian` | Quản lý sách, bản sách, mượn trả, đặt trước, gia hạn; xem danh sách tài khoản và dashboard. Không tạo, sửa, xóa tài khoản và không xóa sách. |
+| `reader` | Xem và tìm kiếm sách; đặt trước và hủy đặt trước của mình; gửi yêu cầu gia hạn; chỉ xem phiếu mượn, đặt trước, gia hạn của chính mình. Không truy cập được dashboard. |
+
+Website dành cho `admin` và `librarian`. Ứng dụng Android chỉ dành cho `reader`.
+
+### 11.2. Bảo mật
+
+- Mật khẩu được băm bằng bcryptjs, không lưu dạng văn bản thuần.
+- Xác thực bằng JWT; mọi API trừ `POST /api/auth/login` đều yêu cầu token.
+- Phân quyền theo vai trò ở máy chủ (`roleMiddleware`), trả mã 403 khi không đủ quyền.
+- Kiểm tra quyền sở hữu dữ liệu: độc giả truy cập phiếu mượn, đặt trước, gia hạn của người khác sẽ bị từ chối (403).
+- Kiểm tra dữ liệu đầu vào và ID hợp lệ, trả mã lỗi và thông báo phù hợp (400, 404, 409...).
+- Từ khóa tìm kiếm sách được escape ký tự đặc biệt trước khi dùng trong truy vấn.
+- Thông tin cấu hình (`.env`) không được đưa lên GitHub; có sẵn `backend/.env.example` và `mobile/.env.example`.
+- Ứng dụng Android lưu token bằng `expo-secure-store`; Backend và Website được triển khai qua HTTPS.
+
+## 12. Danh sách API
+
+Tổng cộng 26 API (tính theo cặp phương thức và đường dẫn). Mô tả chi tiết dữ liệu request, response và mã lỗi xem trong [DOC.md](DOC.md). "Đăng nhập" nghĩa là chỉ cần có token hợp lệ.
+
+| Phương thức | Đường dẫn | Chức năng | Quyền |
+|---|---|---|---|
+| POST | `/api/auth/login` | Đăng nhập | Công khai |
+| GET | `/api/auth/me` | Thông tin tài khoản hiện tại | Đăng nhập |
+| GET | `/api/users` | Danh sách tài khoản | admin, librarian |
+| POST | `/api/users` | Tạo tài khoản | admin |
+| GET | `/api/users/:id` | Xem tài khoản | admin, librarian |
+| PUT | `/api/users/:id` | Sửa tài khoản | admin |
+| DELETE | `/api/users/:id` | Xóa tài khoản | admin |
+| GET | `/api/books` | Danh sách, tìm kiếm, lọc sách | Đăng nhập |
+| POST | `/api/books` | Thêm sách | admin, librarian |
+| GET | `/api/books/:id` | Xem chi tiết sách | Đăng nhập |
+| PUT | `/api/books/:id` | Sửa sách | admin, librarian |
+| DELETE | `/api/books/:id` | Xóa sách | admin |
+| GET | `/api/book-copies` | Danh sách bản sách | Đăng nhập |
+| POST | `/api/book-copies` | Thêm bản sách | admin, librarian |
+| PUT | `/api/book-copies/:id` | Sửa bản sách | admin, librarian |
+| GET | `/api/borrow-records` | Danh sách phiếu mượn (độc giả chỉ thấy của mình) | Đăng nhập |
+| POST | `/api/borrow-records` | Tạo phiếu mượn | admin, librarian |
+| GET | `/api/borrow-records/:id` | Xem phiếu mượn (độc giả chỉ xem của mình) | Đăng nhập |
+| PUT | `/api/borrow-records/:id/return` | Trả sách | admin, librarian |
+| GET | `/api/reservations` | Danh sách đặt trước (độc giả chỉ thấy của mình) | Đăng nhập |
+| POST | `/api/reservations` | Đặt trước sách | reader |
+| PUT | `/api/reservations/:id` | Hủy (độc giả) hoặc duyệt, từ chối, hoàn tất (nhân viên) | Đăng nhập |
+| GET | `/api/renewals` | Danh sách yêu cầu gia hạn (độc giả chỉ thấy của mình) | Đăng nhập |
+| POST | `/api/renewals` | Gửi yêu cầu gia hạn | reader |
+| PUT | `/api/renewals/:id` | Duyệt hoặc từ chối gia hạn | admin, librarian |
+| GET | `/api/dashboard` | Thống kê tổng hợp | admin, librarian |
+
+## 13. Kịch bản nghiệm thu
+
+Các bước dùng để trình diễn khi bảo vệ, với tài khoản ở mục 10 và dữ liệu trên Backend đã deploy.
+
+| STT | Kịch bản | Cách thực hiện | Kết quả mong đợi |
+|---|---|---|---|
+| 1 | Đăng nhập trên website và Android | Website: đăng nhập Admin. Android: đăng nhập Reader. | Đăng nhập thành công, đúng quyền; Admin bị từ chối trên Android, Reader không vào được dashboard. |
+| 2 | Thêm dữ liệu trên website | Website: thêm một cuốn sách mới. Android: tải lại danh sách sách. | Android hiển thị sách vừa thêm. |
+| 3 | Sửa hoặc xóa dữ liệu trên Android | Android: đặt trước một cuốn sách rồi hủy đặt trước. Website: tải lại trang Đặt trước. | Website phản ánh trạng thái mới. |
+| 4 | Gửi yêu cầu thiếu dữ liệu hoặc sai ID | Postman: gọi `POST /api/books` thiếu trường bắt buộc, và `GET /api/books/<ID sai>`. | API trả mã lỗi (400, 404) và thông báo phù hợp. |
+| 5 | Truy cập dữ liệu của tài khoản khác | Postman: dùng token Reader 2 xem phiếu mượn hoặc đặt trước của Reader. | Backend từ chối (403) hoặc không trả dữ liệu của tài khoản khác. |
+| 6 | Ngắt kết nối mạng trên Android | Android: tắt wifi và dữ liệu di động rồi tải lại màn hình. | Ứng dụng hiện thông báo "Không thể kết nối đến máy chủ", không bị thoát; bật lại mạng thì tải lại bình thường. |
+
+Hình minh chứng liên quan: Postman Forbidden và Postman Ownership ở mục 9.3.
