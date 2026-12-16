@@ -216,6 +216,7 @@ Mobile không kết nối trực tiếp đến MongoDB mà gửi yêu cầu đ�
 
 ### 8.1. Sơ đồ kiến trúc hệ thống
 
+```text
 +----------------------+       +----------------------+
 |   Website Admin      |       |   Mobile React Native|
 |   HTML/CSS/JS        |       |   Expo               |
@@ -240,7 +241,8 @@ Mobile không kết nối trực tiếp đến MongoDB mà gửi yêu cầu đ�
                 |      MongoDB         |
                 |   library_service    |
                 +----------------------+
-                
+```
+
 ## 9. Tài liệu và minh chứng
 
 - Tài liệu phân tích và thiết kế: [DOC.md](DOC.md)
@@ -249,23 +251,37 @@ Mobile không kết nối trực tiếp đến MongoDB mà gửi yêu cầu đ�
 ### 9.1. Hình ảnh Website Admin
 
 ![Đăng nhập](screenshots/01-login.png)
+
 ![Dashboard](screenshots/02-dashboard.png)
+
 ![Quản lý sách](screenshots/03-books.png)
+
 ![Quản lý bản sao sách](screenshots/04-book-copies.png)
+
 ![Quản lý độc giả](screenshots/05-readers.png)
+
 ![Quản lý mượn trả](screenshots/06-borrow-records.png)
+
 ![Quản lý đặt trước](screenshots/07-reservations.png)
+
 ![Quản lý gia hạn](screenshots/08-renewals.png)
 
 ### 9.2. Hình ảnh Mobile React Native
 
 ![Mobile Login](screenshots/09-mobile-login.png)
+
 ![Mobile Home](screenshots/10-mobile-home.png)
+
 ![Mobile Books](screenshots/11-mobile-books.png)
+
 ![Book Detail](screenshots/12-mobile-book-detail.png)
+
 ![Mobile Reservations](screenshots/13-mobile-reservations.png)
+
 ![Mobile Borrows](screenshots/14-mobile-borrows.png)
+
 ![Mobile Profile](screenshots/15-mobile-profile.png)
+
 ![Mobile Renewal Approved](screenshots/21-mobile-renewal-approved.png)
 
 Các ảnh trên là ảnh minh chứng giao diện Mobile đã được chụp trước đó; không đại diện cho toàn bộ màn hình của từng vai trò trong APK mới nhất.
@@ -273,9 +289,13 @@ Các ảnh trên là ảnh minh chứng giao diện Mobile đã được chụp 
 ### 9.3. Hình ảnh kiểm thử Postman
 
 ![Postman Login](screenshots/16-postman-login.png)
+
 ![Postman Books](screenshots/17-postman-books.png)
+
 ![Postman Dashboard](screenshots/18-postman-dashboard.png)
+
 ![Postman Forbidden](screenshots/19-postman-forbidden.png)
+
 ![Postman Ownership](screenshots/20-postman-ownership.png)
 
 ### 9.4. Triển khai
@@ -300,6 +320,7 @@ APK EAS mới nhất đã build thành công nhưng chưa được cài đặt v
 Ảnh chụp trên điện thoại Android:
 
 ![Mobile Android - Trang chủ](screenshots/22-mobile-android-home.png)
+
 ![Mobile Android - Mất kết nối mạng](screenshots/23-mobile-android-offline.png)
 
 ## 10. Tài khoản demo
@@ -348,7 +369,7 @@ Tổng cộng 27 API (tính theo cặp phương thức và đường dẫn). Mô
 
 | Phương thức | Đường dẫn | Chức năng | Quyền |
 |---|---|---|---|
-| POST | `/api/auth/login` | Đăng nhập | Công khai |
+| POST | ` /api/auth/login` | Đăng nhập | Công khai |
 | GET | `/api/auth/me` | Thông tin tài khoản hiện tại | Đăng nhập |
 | GET | `/api/users` | Danh sách tài khoản | admin, librarian |
 | POST | `/api/users` | Tạo tài khoản | admin |
