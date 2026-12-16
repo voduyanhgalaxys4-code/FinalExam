@@ -257,7 +257,7 @@ Mobile không kết nối trực tiếp đến MongoDB mà gửi yêu cầu đ�
 
 - Backend API: https://library-service-api-i422.onrender.com/api
 - Website Admin: https://library-service-api-i422.onrender.com/website/
-- Android APK (mở link trên điện thoại Android rồi bấm Install): [Tải Library Service APK](https://expo.dev/accounts/voduyanh/projects/mobile/builds/f9bf158c-696c-46b9-a1da-e94b3ac7e7a1)
+- Android APK (mở link trên điện thoại Android rồi bấm Install): [Tải Library Service APK](https://expo.dev/accounts/voduyanh/projects/mobile/builds/fed6c58f-a578-47e4-b1c7-d4e1d183ad25)
 - Expo EAS Build: [Xem thông tin build](https://expo.dev/accounts/voduyanh/projects/mobile/builds/f9bf158c-696c-46b9-a1da-e94b3ac7e7a1)
 - Android Application ID: `com.voduyanh.mobile`
 
