@@ -216,7 +216,6 @@ Mobile không kết nối trực tiếp đến MongoDB mà gửi yêu cầu đ�
 
 ### 8.1. Sơ đồ kiến trúc hệ thống
 
-```text
 +----------------------+       +----------------------+
 |   Website Admin      |       |   Mobile React Native|
 |   HTML/CSS/JS        |       |   Expo               |
@@ -241,8 +240,7 @@ Mobile không kết nối trực tiếp đến MongoDB mà gửi yêu cầu đ�
                 |      MongoDB         |
                 |   library_service    |
                 +----------------------+
-```
-
+                
 ## 9. Tài liệu và minh chứng
 
 - Tài liệu phân tích và thiết kế: [DOC.md](DOC.md)
