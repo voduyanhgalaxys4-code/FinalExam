@@ -22,14 +22,16 @@ loginForm.addEventListener('submit', async (event) => {
             throw new Error('Dữ liệu đăng nhập không hợp lệ.');
         }
 
-        if (!['admin', 'librarian'].includes(result.user.role)) {
-            throw new Error('Tài khoản không có quyền truy cập Website quản lý.');
+        if (!['admin', 'librarian', 'reader'].includes(result.user.role)) {
+            throw new Error('Vai trò tài khoản không hợp lệ.');
         }
 
         localStorage.setItem('token', result.token);
         localStorage.setItem('user', JSON.stringify(result.user));
 
-        window.location.href = 'pages/dashboard.html';
+        window.location.href = result.user.role === 'reader'
+            ? 'reader/portal.html'
+            : 'pages/dashboard.html';
     } catch (error) {
         errorMessage.textContent = error.message;
     } finally {

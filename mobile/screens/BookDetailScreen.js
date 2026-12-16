@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -8,15 +8,38 @@ import {
 
 import { apiRequest } from '../services/api';
 import CustomButton from '../components/CustomButton';
-import { COLORS } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
+import { isBookSaved, saveBook, removeBook } from '../services/readingList';
 
 const BookDetailScreen = ({ route }) => {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const { book } = route.params;
 
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState('');
+  const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    isBookSaved(book._id).then((value) => { if (active) setSaved(value); });
+    return () => { active = false; };
+  }, [book._id]);
+
+  const handleToggleSaved = async () => {
+    if (saving) return;
+    try {
+      setSaving(true);
+      if (saved) { await removeBook(book._id); setSaved(false); }
+      else { await saveBook(book); setSaved(true); }
+    } catch (error) {
+      setMessage(error.message || 'Không thể cập nhật tủ sách.');
+      setMessageType('error');
+    } finally { setSaving(false); }
+  };
 
   const handleReservation = async () => {
     if (loading || submitted) return;
@@ -121,6 +144,15 @@ const BookDetailScreen = ({ route }) => {
         )}
 
         <CustomButton
+          title={saving ? 'ĐANG CẬP NHẬT...' : saved ? '✓ ĐÃ LƯU TRONG TỦ SÁCH' : '☆ LƯU VÀO TỦ SÁCH'}
+          onPress={handleToggleSaved}
+          loading={saving}
+          disabled={saving}
+        />
+
+        <View style={{ height: 12 }} />
+
+        <CustomButton
           title={
             submitted
               ? 'ĐÃ GỬI YÊU CẦU'
@@ -135,10 +167,10 @@ const BookDetailScreen = ({ route }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   cover: {
     margin: 20,
@@ -146,24 +178,24 @@ const styles = StyleSheet.create({
     minHeight: 220,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#29251d',
+    backgroundColor: colors.cardAccent,
     borderWidth: 1,
-    borderColor: COLORS.primaryDark,
+    borderColor: colors.primaryDark,
     borderRadius: 8,
   },
   coverIcon: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontSize: 55,
     marginBottom: 15,
   },
   coverTitle: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontSize: 21,
     fontWeight: 'bold',
     textAlign: 'center',
   },
   coverAuthor: {
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     fontSize: 13,
     marginTop: 12,
   },
@@ -172,7 +204,7 @@ const styles = StyleSheet.create({
     paddingTop: 5,
   },
   heading: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontSize: 17,
     fontWeight: 'bold',
     marginBottom: 18,
@@ -180,31 +212,31 @@ const styles = StyleSheet.create({
   infoRow: {
     paddingVertical: 13,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
   },
   label: {
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     fontSize: 12,
     marginBottom: 6,
   },
   value: {
-    color: COLORS.text,
+    color: colors.text,
     fontSize: 14,
     fontWeight: '500',
   },
   notice: {
-    backgroundColor: '#29251d',
+    backgroundColor: colors.cardAccent,
     padding: 16,
     borderRadius: 7,
     marginVertical: 22,
   },
   noticeTitle: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontWeight: 'bold',
     marginBottom: 8,
   },
   noticeText: {
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     fontSize: 12,
     lineHeight: 20,
   },
@@ -216,21 +248,21 @@ const styles = StyleSheet.create({
   },
   successBox: {
     backgroundColor: '#183323',
-    borderColor: COLORS.success,
+    borderColor: colors.success,
   },
   errorBox: {
     backgroundColor: '#351d1d',
-    borderColor: COLORS.danger,
+    borderColor: colors.danger,
   },
   messageText: {
     fontSize: 13,
     lineHeight: 20,
   },
   successText: {
-    color: COLORS.success,
+    color: colors.success,
   },
   errorText: {
-    color: COLORS.danger,
+    color: colors.danger,
   },
 });
 

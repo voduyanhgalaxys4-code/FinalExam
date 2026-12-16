@@ -1,11 +1,11 @@
 # Library Service – Hệ thống quản lý thư viện
 
-Bài tập dự án cuối môn: Website, ứng dụng Android và Backend REST API dùng chung (NodeJS – Express – MongoDB – React Native Expo).
+Bài tập dự án cuối môn: Website, ứng dụng Android và Backend REST API dùng chung (Node.js – Express – MongoDB – React Native Expo).
 
 ## 1. Thông tin sinh viên
 
 - **Họ và tên:** Võ Duy Anh
-- **Lớp:** CNTT18A
+- **Lớp:** CNTT18A04
 - **Mã số sinh viên:** CDCNTT18A04
 - **Đề tài:** 26. Library Service – Thư viện
 
@@ -13,7 +13,7 @@ Bài tập dự án cuối môn: Website, ứng dụng Android và Backend REST 
 
 Library Service là hệ thống quản lý thư viện, hỗ trợ quản lý sách, bản sách, độc giả, mượn/trả sách, đặt trước sách và gia hạn sách.
 
-Hệ thống gồm Website dành cho nhân viên thư viện, ứng dụng React Native dành cho độc giả và Backend REST API dùng chung để xử lý dữ liệu.
+Hệ thống gồm Website dành cho Admin và Librarian, ứng dụng Android React Native hỗ trợ Admin, Librarian và Reader, cùng Backend REST API dùng chung để xử lý dữ liệu.
 
 ## 3. Công nghệ sử dụng
 
@@ -34,31 +34,49 @@ Hệ thống gồm Website dành cho nhân viên thư viện, ứng dụng React
 - React Native
 - Expo
 - React Navigation
-- expo-secure-store (lưu token mã hóa trên Android)
-- expo-notifications (thông báo cục bộ nhắc hạn trả sách)
-- AsyncStorage (chỉ dùng khi chạy Expo Web)
+- expo-secure-store (lưu phiên đăng nhập và token an toàn trên Android/iOS)
+- expo-notifications (thông báo cục bộ nhắc hạn trả sách trên Android/iOS)
+- AsyncStorage (phương án lưu phiên khi chạy Expo Web và lưu Reading List/Favorites cục bộ)
 
 ## 4. Chức năng chính
 
 ### Website
-- Đăng nhập và phân quyền.
+- Đăng nhập và phân quyền Admin, Librarian.
 - Dashboard thống kê thư viện.
 - Quản lý sách và bản sách.
-- Quản lý độc giả.
+- Quản lý độc giả theo quyền.
 - Quản lý mượn và trả sách.
 - Quản lý đặt trước sách.
 - Xử lý yêu cầu gia hạn.
+- Xem báo cáo và thống kê.
 
 ### Mobile
-- Đăng nhập độc giả.
-- Xem và tìm kiếm sách.
-- Xem chi tiết sách.
+
+**Admin**
+- Dashboard thống kê.
+- Quản lý sách và bản sách.
+- Quản lý tài khoản người dùng.
+- Quản lý phiếu mượn.
+- Quản lý yêu cầu đặt trước và gia hạn.
+- Xem báo cáo và thống kê.
+
+**Librarian**
+- Dashboard.
+- Quản lý sách và bản sách theo quyền.
+- Quản lý phiếu mượn và trả sách.
+- Xử lý yêu cầu đặt trước.
+- Xử lý yêu cầu gia hạn.
+
+**Reader**
+- Đăng nhập và xem thông tin tài khoản.
+- Xem, tìm kiếm và xem chi tiết sách.
 - Đặt trước và theo dõi trạng thái đặt trước.
-- Xem sách đang mượn và hạn trả.
-- Nhận thông báo nhắc hạn trả sách (trước 1 ngày và đúng ngày hạn, lúc 8:00).
-- Xem lịch sử mượn/trả.
+- Xem sách đang mượn, hạn trả và lịch sử mượn/trả.
 - Gửi yêu cầu gia hạn.
-- Xem thông tin cá nhân.
+- Quản lý Reading List và Favorites.
+- Nhận thông báo nhắc hạn trả sách (trước 1 ngày và đúng ngày hạn, lúc 8:00 trên Android/iOS).
+
+Ứng dụng điều hướng đến giao diện tương ứng với vai trò tài khoản sau khi đăng nhập.
 
 ## 5. Cấu trúc dự án
 
@@ -141,6 +159,8 @@ Sau khi Backend khởi động, mở trình duyệt:
 http://localhost:5000/website/
 ```
 
+Website dành cho tài khoản Admin và Librarian.
+
 ### 7.4. Chạy Mobile
 
 Mở Terminal mới:
@@ -168,7 +188,11 @@ Chạy trên Android thật hoặc máy ảo: đổi `EXPO_PUBLIC_API_URL` thàn
 npx expo start --android
 ```
 
-> Lưu ý: thông báo nhắc hạn và lưu token mã hóa chỉ hoạt động trên Android/iOS, không hoạt động trên Expo Web.
+Lưu ý:
+- Android hỗ trợ đăng nhập theo vai trò Admin, Librarian và Reader.
+- Ứng dụng lưu phiên đăng nhập bằng `expo-secure-store` trên Android/iOS. Khi chạy Expo Web, ứng dụng sử dụng AsyncStorage làm phương án thay thế.
+- Thông báo nhắc hạn trả sách chỉ hoạt động trên Android/iOS, không hoạt động trên Expo Web.
+- Reading List và Favorites của Reader được lưu cục bộ bằng AsyncStorage.
 
 ### 7.5. Build APK
 
@@ -180,7 +204,7 @@ eas build --platform android --profile preview
 
 Profile `preview` và `production` trong `mobile/eas.json` đã cấu hình sẵn `EXPO_PUBLIC_API_URL` trỏ tới Render (file `mobile/.env` không được đẩy lên EAS vì nằm trong `.gitignore`).
 
-Sau khi build xong, tải file APK từ đường dẫn EAS, cài lên thiết bị Android và đăng nhập bằng tài khoản Reader ở mục 10.
+Sau khi build xong, tải file APK từ đường dẫn EAS, cài lên thiết bị Android và đăng nhập bằng tài khoản có vai trò phù hợp.
 
 ## 8. Kết nối hệ thống
 
@@ -196,6 +220,8 @@ Mobile không kết nối trực tiếp đến MongoDB mà gửi yêu cầu đ�
 +----------------------+       +----------------------+
 |   Website Admin      |       |   Mobile React Native|
 |   HTML/CSS/JS        |       |   Expo               |
+|   Admin/Librarian    |       |   Admin/Librarian/   |
+|                      |       |   Reader             |
 +----------+-----------+       +-----------+----------+
            |                               |
            |          REST API             |
@@ -206,8 +232,8 @@ Mobile không kết nối trực tiếp đến MongoDB mà gửi yêu cầu đ�
                 |   Backend Node.js    |
                 |   Express.js         |
                 |   Routes / Middleware|
-                |   Controllers         |
-                |   Models (Mongoose)   |
+                |   Controllers        |
+                |   Models (Mongoose)  |
                 +----------+-----------+
                            |
                            v
@@ -244,6 +270,8 @@ Mobile không kết nối trực tiếp đến MongoDB mà gửi yêu cầu đ�
 ![Mobile Profile](screenshots/15-mobile-profile.png)
 ![Mobile Renewal Approved](screenshots/21-mobile-renewal-approved.png)
 
+Các ảnh trên là ảnh minh chứng giao diện Mobile đã được chụp trước đó; không đại diện cho toàn bộ màn hình của từng vai trò trong APK mới nhất.
+
 ### 9.3. Hình ảnh kiểm thử Postman
 
 ![Postman Login](screenshots/16-postman-login.png)
@@ -252,22 +280,24 @@ Mobile không kết nối trực tiếp đến MongoDB mà gửi yêu cầu đ�
 ![Postman Forbidden](screenshots/19-postman-forbidden.png)
 ![Postman Ownership](screenshots/20-postman-ownership.png)
 
-
 ### 9.4. Triển khai
 
 - Backend API: https://library-service-api-i422.onrender.com/api
 - Website Admin: https://library-service-api-i422.onrender.com/website/
 - Android APK (mở link trên điện thoại Android rồi bấm Install): [Tải Library Service APK](https://expo.dev/accounts/voduyanh/projects/mobile/builds/fed6c58f-a578-47e4-b1c7-d4e1d183ad25)
-- Expo EAS Build: [Xem thông tin build](https://expo.dev/accounts/voduyanh/projects/mobile/builds/f9bf158c-696c-46b9-a1da-e94b3ac7e7a1)
+- Expo EAS Build: [Xem thông tin build](https://expo.dev/accounts/voduyanh/projects/mobile/builds/fed6c58f-a578-47e4-b1c7-d4e1d183ad25)
+- EAS Build ID: `fed6c58f-a578-47e4-b1c7-d4e1d183ad25`
 - Android Application ID: `com.voduyanh.mobile`
 
 ### 9.5. Kiểm thử trên thiết bị Android
 
-APK build từ profile `preview` đã được cài và kiểm thử trên điện thoại Android thật:
+Phiên bản Android trước đây đã được cài đặt và kiểm thử trên điện thoại Android thật. Các kết quả kiểm thử đã ghi nhận:
 
-- Đăng nhập bằng tài khoản Reader; tài khoản không phải Reader (ví dụ Admin) bị từ chối với thông báo "Ứng dụng chỉ dành cho tài khoản độc giả".
-- Ngắt wifi rồi thao tác: ứng dụng hiện thông báo "Không thể kết nối đến máy chủ" và không bị thoát; bật lại mạng, tải lại thì dữ liệu hiển thị bình thường.
+- Đăng nhập bằng tài khoản Reader; ở phiên bản trước, tài khoản không phải Reader (ví dụ Admin) bị từ chối với thông báo "Ứng dụng chỉ dành cho tài khoản độc giả".
+- Ngắt Wi-Fi rồi thao tác: ứng dụng hiện thông báo "Không thể kết nối đến máy chủ" và không bị thoát; bật lại mạng, tải lại thì dữ liệu hiển thị bình thường.
 - Dữ liệu dùng chung với Website thông qua cùng Backend và MongoDB.
+
+APK EAS mới nhất đã build thành công nhưng chưa được cài đặt và kiểm thử trên điện thoại Android thật. Vì vậy, các kết quả kiểm thử và ảnh dưới đây là minh chứng từ phiên bản trước, không khẳng định APK mới nhất đã được kiểm thử.
 
 Ảnh chụp trên điện thoại Android:
 
@@ -281,12 +311,14 @@ Các tài khoản dùng để giảng viên kiểm tra hệ thống Library Serv
 | Vai trò | Email | Mật khẩu |
 |---|---|---|
 | Admin | `admin@library.local` | `01202787864a` |
+| Librarian | `voduyanhgalaxys7@gmail.com` | `01202898964a` |
 | Reader | `reader@library.local` | `ReaderDemo@2026` |
 | Reader 2 | `reader2@library.local` | `ReaderDemo2@2026` |
 
 Lưu ý khi kiểm tra:
 
-- Website Admin dùng tài khoản **Admin**. Ứng dụng Android chỉ dành cho **Reader**, nên đăng nhập bằng Admin trên Android sẽ bị từ chối.
+- Website dành cho tài khoản Admin và Librarian. Ứng dụng Android hỗ trợ Admin, Librarian và Reader; sau đăng nhập, ứng dụng điều hướng theo vai trò.
+- Bảng trên chỉ liệt kê các tài khoản demo đã được cung cấp trong tài liệu; không tự đặt email hoặc mật khẩu cho vai trò Librarian.
 - Backend chạy trên gói miễn phí của Render nên có thể "ngủ" khi không dùng. Lần truy cập đầu tiên có thể mất 30 đến 60 giây; hãy mở trước địa chỉ Backend API rồi chờ tải xong mới đăng nhập.
 
 ## 11. Phân quyền và bảo mật
@@ -295,11 +327,11 @@ Lưu ý khi kiểm tra:
 
 | Vai trò | Quyền chính |
 |---|---|
-| `admin` | Toàn quyền: quản lý tài khoản, sách, bản sách, mượn trả, đặt trước, gia hạn, xem dashboard. |
+| `admin` | Toàn quyền: quản lý tài khoản, sách, bản sách, mượn trả, đặt trước, gia hạn, xem dashboard và báo cáo. |
 | `librarian` | Quản lý sách, bản sách, mượn trả, đặt trước, gia hạn; xem danh sách tài khoản và dashboard. Không tạo, sửa, xóa tài khoản và không xóa sách. |
-| `reader` | Xem và tìm kiếm sách; đặt trước và hủy đặt trước của mình; gửi yêu cầu gia hạn; chỉ xem phiếu mượn, đặt trước, gia hạn của chính mình. Không truy cập được dashboard. |
+| `reader` | Xem và tìm kiếm sách; đặt trước và hủy đặt trước của mình; gửi yêu cầu gia hạn; chỉ xem phiếu mượn, đặt trước, gia hạn của chính mình. Không truy cập được dashboard quản trị. |
 
-Website dành cho `admin` và `librarian`. Ứng dụng Android chỉ dành cho `reader`.
+Website dành cho `admin` và `librarian`. Ứng dụng Android hỗ trợ `admin`, `librarian` và `reader`, với giao diện và chức năng được điều hướng theo vai trò.
 
 ### 11.2. Bảo mật
 
@@ -310,7 +342,9 @@ Website dành cho `admin` và `librarian`. Ứng dụng Android chỉ dành cho 
 - Kiểm tra dữ liệu đầu vào và ID hợp lệ, trả mã lỗi và thông báo phù hợp (400, 404, 409...).
 - Từ khóa tìm kiếm sách được escape ký tự đặc biệt trước khi dùng trong truy vấn.
 - Thông tin cấu hình (`.env`) không được đưa lên GitHub; có sẵn `backend/.env.example` và `mobile/.env.example`.
-- Ứng dụng Android lưu token bằng `expo-secure-store`; Backend và Website được triển khai qua HTTPS.
+- Ứng dụng Android/iOS lưu phiên đăng nhập bằng `expo-secure-store`; Expo Web sử dụng AsyncStorage làm phương án thay thế.
+- Reading List và Favorites của Reader được lưu cục bộ bằng AsyncStorage.
+- Backend và Website được triển khai qua HTTPS.
 
 ## 12. Danh sách API
 
@@ -352,11 +386,11 @@ Các bước dùng để trình diễn khi bảo vệ, với tài khoản ở m�
 
 | STT | Kịch bản | Cách thực hiện | Kết quả mong đợi |
 |---|---|---|---|
-| 1 | Đăng nhập trên website và Android | Website: đăng nhập Admin. Android: đăng nhập Reader. | Đăng nhập thành công, đúng quyền; Admin bị từ chối trên Android, Reader không vào được dashboard. |
-| 2 | Thêm dữ liệu trên website | Website: thêm một cuốn sách mới. Android: tải lại danh sách sách. | Android hiển thị sách vừa thêm. |
-| 3 | Sửa hoặc xóa dữ liệu trên Android | Android: đặt trước một cuốn sách rồi hủy đặt trước. Website: tải lại trang Đặt trước. | Website phản ánh trạng thái mới. |
+| 1 | Đăng nhập theo vai trò | Website: đăng nhập Admin hoặc Librarian. Android: đăng nhập tài khoản Admin, Librarian hoặc Reader tương ứng. | Đăng nhập thành công và điều hướng đến giao diện đúng với vai trò, quyền truy cập tương ứng. |
+| 2 | Đồng bộ dữ liệu sách | Website: thêm một cuốn sách mới. Android: tải lại danh sách sách. | Android hiển thị sách vừa thêm thông qua Backend dùng chung. |
+| 3 | Đồng bộ đặt trước | Android: Reader đặt trước một cuốn sách rồi hủy đặt trước. Website: tải lại trang Đặt trước. | Website phản ánh trạng thái mới từ Backend. |
 | 4 | Gửi yêu cầu thiếu dữ liệu hoặc sai ID | Postman: gọi `POST /api/books` thiếu trường bắt buộc, và `GET /api/books/<ID sai>`. | API trả mã lỗi (400, 404) và thông báo phù hợp. |
 | 5 | Truy cập dữ liệu của tài khoản khác | Postman: dùng token Reader 2 xem phiếu mượn hoặc đặt trước của Reader. | Backend từ chối (403) hoặc không trả dữ liệu của tài khoản khác. |
-| 6 | Ngắt kết nối mạng trên Android | Android: tắt wifi và dữ liệu di động rồi tải lại màn hình. | Ứng dụng hiện thông báo "Không thể kết nối đến máy chủ", không bị thoát; bật lại mạng thì tải lại bình thường. |
+| 6 | Ngắt kết nối mạng trên Android | Android: tắt Wi-Fi và dữ liệu di động rồi tải lại màn hình. | Ứng dụng hiện thông báo "Không thể kết nối đến máy chủ", không bị thoát; bật lại mạng thì tải lại bình thường. |
 
 Hình minh chứng liên quan: Postman Forbidden và Postman Ownership ở mục 9.3.

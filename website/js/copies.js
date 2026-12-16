@@ -129,6 +129,8 @@ function openAddForm() {
 
     bookIdInput.disabled = false;
     copyCodeInput.disabled = false;
+    bookIdInput.required = true;
+    copyCodeInput.required = true;
 
     bookIdInput.parentElement.hidden = false;
     copyCodeInput.parentElement.hidden = false;
@@ -149,6 +151,8 @@ function openEditForm(copy) {
 
     copyForm.reset();
 
+    bookIdInput.required = false;
+    copyCodeInput.required = false;
     bookIdInput.parentElement.hidden = true;
     copyCodeInput.parentElement.hidden = true;
 

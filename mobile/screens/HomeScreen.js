@@ -8,9 +8,11 @@ import {
 } from 'react-native';
 
 import { useAuth } from '../context/AuthContext';
-import { COLORS } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 
 const HomeScreen = ({ navigation }) => {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const { user } = useAuth();
 
   const features = [
@@ -37,6 +39,18 @@ const HomeScreen = ({ navigation }) => {
       title: 'GIA HẠN SÁCH',
       description: 'Gửi yêu cầu gia hạn sách',
       screen: 'MyBorrows',
+    },
+    {
+      icon: '☆',
+      title: 'TỦ SÁCH CỦA TÔI',
+      description: 'Lưu và quản lý sách muốn đọc',
+      screen: 'ReadingList',
+    },
+    {
+      icon: '◉',
+      title: 'HOẠT ĐỘNG & THÔNG BÁO',
+      description: 'Theo dõi trạng thái mượn, đặt trước và gia hạn',
+      screen: 'ReaderActivity',
     },
   ];
 
@@ -88,10 +102,10 @@ const HomeScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   header: {
     padding: 22,
@@ -99,51 +113,51 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
   },
   brand: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontSize: 18,
     fontWeight: 'bold',
     letterSpacing: 1.5,
   },
   subtitle: {
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     fontSize: 10,
     letterSpacing: 3,
     marginTop: 5,
   },
   icon: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontSize: 32,
   },
   welcome: {
     margin: 20,
     padding: 25,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 8,
   },
   greeting: {
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     fontSize: 13,
     letterSpacing: 2,
   },
   name: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontSize: 27,
     fontWeight: 'bold',
     marginTop: 8,
   },
   welcomeText: {
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     fontSize: 13,
     marginTop: 12,
     lineHeight: 21,
   },
   sectionTitle: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontSize: 15,
     fontWeight: 'bold',
     marginHorizontal: 20,
@@ -160,29 +174,29 @@ const styles = StyleSheet.create({
     margin: '2%',
     padding: 17,
     minHeight: 175,
-    backgroundColor: COLORS.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 8,
   },
   featureIcon: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontSize: 30,
     marginBottom: 12,
   },
   featureTitle: {
-    color: COLORS.text,
+    color: colors.text,
     fontSize: 12,
     fontWeight: 'bold',
   },
   featureDescription: {
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     fontSize: 11,
     marginTop: 8,
     lineHeight: 17,
   },
   arrow: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontSize: 10,
     fontWeight: 'bold',
     marginTop: 14,
@@ -191,16 +205,16 @@ const styles = StyleSheet.create({
     margin: 20,
     marginTop: 10,
     padding: 18,
-    backgroundColor: '#29251d',
+    backgroundColor: colors.cardAccent,
     borderRadius: 8,
   },
   noticeTitle: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontWeight: 'bold',
     marginBottom: 8,
   },
   noticeText: {
-    color: COLORS.textSecondary,
+    color: colors.textSecondary,
     fontSize: 12,
     lineHeight: 19,
   },

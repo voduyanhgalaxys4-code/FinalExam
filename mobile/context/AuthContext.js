@@ -25,7 +25,12 @@ export const AuthProvider = ({ children }) => {
         const savedUser = await storage.getItem('user');
 
         if (token && savedUser) {
-          setUser(JSON.parse(savedUser));
+          const parsedUser = JSON.parse(savedUser);
+          if (['admin', 'librarian', 'reader'].includes(parsedUser.role)) {
+            setUser(parsedUser);
+          } else {
+            await logoutService();
+          }
         } else {
           await logoutService();
         }
@@ -40,17 +45,18 @@ export const AuthProvider = ({ children }) => {
     restoreSession();
   }, []);
 
-const signIn = async (email, password) => {
-  const loggedInUser = await loginService(email, password);
+  const signIn = async (email, password) => {
+    const loggedInUser = await loginService(email, password);
 
-  if (loggedInUser.role !== 'reader') {
-    await logoutService();
-    throw new Error('Ứng dụng chỉ dành cho tài khoản độc giả.');
-  }
+    if (!['admin', 'librarian', 'reader'].includes(loggedInUser.role)) {
+      await logoutService();
+      throw new Error('Vai trò tài khoản không hợp lệ.');
+    }
 
-  setUser(loggedInUser);
-  return loggedInUser;
-};
+    setUser(loggedInUser);
+    return loggedInUser;
+  };
+
   const signOut = async () => {
     await cancelDueReminders();
     await logoutService();
@@ -58,9 +64,7 @@ const signIn = async (email, password) => {
   };
 
   return (
-    <AuthContext.Provider
-      value={{ user, isLoading, signIn, signOut }}
-    >
+    <AuthContext.Provider value={{ user, isLoading, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );
@@ -68,10 +72,8 @@ const signIn = async (email, password) => {
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-
   if (!context) {
     throw new Error('useAuth phải được sử dụng bên trong AuthProvider.');
   }
-
   return context;
 };

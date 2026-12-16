@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng độc giả - Library Service</title>
+    <link rel="stylesheet" href="../css/reader.css">
+<link rel="stylesheet" href="../css/theme.css">
+</head>
+<body class="reader-body">
+    <main class="reader-shell">
+        <header class="reader-header">
+            <div class="reader-brand"><span class="reader-logo">📚</span><div><h1>LIBRARY SERVICE</h1><p>CỔNG THÔNG TIN ĐỘC GIẢ</p></div></div>
+            <div class="reader-user"><div><strong id="readerName">Đang tải...</strong><span>Độc giả</span></div><button class="reader-button" id="logoutButton">ĐĂNG XUẤT</button></div>
+        </header>
+
+        <nav class="reader-tabs" aria-label="Điều hướng cổng độc giả">
+            <button class="reader-tab active" data-tab="books">Tra cứu sách</button>
+            <button class="reader-tab" data-tab="borrows">Phiếu mượn</button>
+            <button class="reader-tab" data-tab="reservations">Đặt trước</button>
+            <button class="reader-tab" data-tab="renewals">Gia hạn</button>
+            <button class="reader-tab" data-tab="profile">Tài khoản</button>
+        </nav>
+
+        <section class="reader-panel active" id="panel-books">
+            <h2>Tra cứu sách</h2><p class="reader-description">Tìm kiếm đầu sách trong thư viện và gửi yêu cầu đặt trước.</p>
+            <p class="reader-message" id="booksMessage" aria-live="polite"></p>
+            <div class="reader-toolbar"><input class="reader-input" id="bookSearch" type="search" placeholder="Nhập tên sách hoặc tác giả..."><button class="reader-button primary" id="bookSearchButton">TÌM KIẾM</button><button class="reader-button" id="bookRefreshButton">LÀM MỚI</button></div>
+            <div class="reader-grid" id="booksList"><div class="reader-loading">Đang tải danh sách sách...</div></div>
+        </section>
+
+        <section class="reader-panel" id="panel-borrows">
+            <h2>Phiếu mượn của tôi</h2><p class="reader-description">Theo dõi sách đang mượn, hạn trả và lịch sử trả sách.</p>
+            <p class="reader-message" id="borrowsMessage" aria-live="polite"></p>
+            <div class="reader-grid" id="borrowsList"><div class="reader-loading">Đang tải phiếu mượn...</div></div>
+        </section>
+
+        <section class="reader-panel" id="panel-reservations">
+            <h2>Yêu cầu đặt trước</h2><p class="reader-description">Theo dõi trạng thái yêu cầu và hủy yêu cầu còn hiệu lực.</p>
+            <p class="reader-message" id="reservationsMessage" aria-live="polite"></p>
+            <div class="reader-grid" id="reservationsList"><div class="reader-loading">Đang tải yêu cầu đặt trước...</div></div>
+        </section>
+
+        <section class="reader-panel" id="panel-renewals">
+            <h2>Yêu cầu gia hạn</h2><p class="reader-description">Gửi yêu cầu gia hạn từ phiếu mượn đang hoạt động và theo dõi kết quả.</p>
+            <p class="reader-message" id="renewalsMessage" aria-live="polite"></p>
+            <div class="reader-grid" id="renewalsList"><div class="reader-loading">Đang tải yêu cầu gia hạn...</div></div>
+        </section>
+
+        <section class="reader-panel" id="panel-profile">
+            <h2>Thông tin tài khoản</h2><p class="reader-description">Thông tin tài khoản độc giả đang đăng nhập.</p>
+            <p class="reader-message" id="profileMessage" aria-live="polite"></p>
+            <div class="reader-profile" id="profileDetails"><div class="reader-loading">Đang tải thông tin...</div></div>
+        </section>
+        <footer style="padding:22px 0;text-align:center;color:#888;font-size:12px">© 2026 Library Service</footer>
+    </main>
+    <script src="../js/theme.js"></script>
+<script src="../js/api.js"></script>
+    <script src="../js/reader-common.js"></script>
+    <script src="../js/reader-portal.js"></script>
+</body>
+</html>

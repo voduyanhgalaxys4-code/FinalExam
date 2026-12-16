@@ -13,7 +13,7 @@ Library Service là hệ thống quản lý thư viện gồm ba thành phần:
 
 - Backend: cung cấp REST API và xử lý nghiệp vụ.
 - Website: giao diện quản lý dành cho Admin và Librarian.
-- Mobile: ứng dụng React Native dành cho Reader.
+- Mobile: ứng dụng React Native hỗ trợ Admin, Librarian và Reader.
 
 Các thành phần sử dụng chung một Backend và cơ sở dữ liệu MongoDB.
 
@@ -25,6 +25,7 @@ Các thành phần sử dụng chung một Backend và cơ sở dữ liệu Mong
 - Quản lý yêu cầu đặt trước sách.
 - Quản lý yêu cầu gia hạn thời hạn mượn.
 - Cho phép người đọc tra cứu và theo dõi thông tin trên Mobile.
+- Hỗ trợ nhân viên thư viện quản lý các nghiệp vụ thông qua Website và Mobile.
 
 ## 3. Công nghệ sử dụng
 
@@ -37,7 +38,7 @@ Các thành phần sử dụng chung một Backend và cơ sở dữ liệu Mong
 | Mobile | React Native, Expo |
 | Navigation | React Navigation |
 | Lưu phiên đăng nhập | expo-secure-store (Android/iOS), AsyncStorage (Expo Web) |
-| Tính năng thiết bị | expo-notifications (thông báo cục bộ nhắc hạn trả sách) |
+| Tính năng thiết bị | expo-notifications (thông báo cục bộ nhắc hạn trả sách trên Android/iOS) |
 | Quản lý mã nguồn | Git, GitHub |
 
 ## 4. Đối tượng sử dụng và phân quyền
@@ -60,6 +61,8 @@ Hệ thống có ba vai trò:
 - Dashboard: Admin và Librarian.
 - Người dùng: Admin quản lý; Admin và Librarian được xem danh sách, chi tiết theo quyền.
 
+Các chức năng được kiểm tra quyền ở Backend. Giao diện Website và Mobile hiển thị chức năng tương ứng với vai trò tài khoản.
+
 ## 5. Chức năng hệ thống
 
 ### 5.1. Website quản lý thư viện
@@ -81,32 +84,68 @@ Giao diện sử dụng HTML, CSS và JavaScript, có thiết kế tối màu k�
 
 ### 5.2. Ứng dụng Mobile
 
-Ứng dụng được xây dựng bằng React Native và Expo.
+Ứng dụng được xây dựng bằng React Native và Expo. Sau khi đăng nhập, ứng dụng điều hướng đến giao diện tương ứng với vai trò Admin, Librarian hoặc Reader.
 
-Các màn hình:
+#### Các màn hình Reader
 
 | Màn hình | Chức năng |
 |---|---|
-| LoginScreen | Đăng nhập tài khoản Reader |
+| LoginScreen | Đăng nhập |
 | HomeScreen | Trang chủ |
 | BooksScreen | Danh sách và tìm kiếm sách |
 | BookDetailScreen | Chi tiết sách và đặt trước |
 | MyBorrowsScreen | Theo dõi sách đang mượn và lịch sử mượn |
 | MyReservationsScreen | Theo dõi và hủy yêu cầu đặt trước |
 | ProfileScreen | Xem thông tin tài khoản |
+| ReaderActivityScreen | Theo dõi hoạt động của Reader |
+| ReadingListScreen | Quản lý Reading List và Favorites |
 
-Các thành phần dùng chung:
+#### Các màn hình Admin
+
+| Màn hình | Chức năng |
+|---|---|
+| AdminDashboardScreen | Dashboard thống kê |
+| AdminBooksScreen | Quản lý sách |
+| AdminBookFormScreen | Thêm và sửa sách |
+| AdminBookCopiesScreen | Quản lý bản sao sách |
+| AdminBookCopyFormScreen | Thêm và sửa bản sao |
+| AdminUsersScreen | Quản lý tài khoản người dùng |
+| AdminUserFormScreen | Thêm và sửa tài khoản |
+| AdminBorrowRecordsScreen | Quản lý phiếu mượn |
+| AdminReservationsScreen | Quản lý yêu cầu đặt trước |
+| AdminRenewalsScreen | Quản lý yêu cầu gia hạn |
+| AdminReportsScreen | Báo cáo và thống kê |
+
+#### Các màn hình Librarian
+
+| Màn hình | Chức năng |
+|---|---|
+| LibrarianDashboardScreen | Dashboard |
+| LibrarianBorrowsScreen | Quản lý mượn và trả sách |
+| LibrarianReservationsScreen | Xử lý yêu cầu đặt trước |
+| LibrarianRenewalsScreen | Xử lý yêu cầu gia hạn |
+
+#### Các thành phần dùng chung
 
 - CustomButton: nút thao tác.
 - CustomInput: ô nhập dữ liệu.
+- ScreenFeedback: hiển thị trạng thái và phản hồi giao diện.
 - AuthContext: quản lý trạng thái đăng nhập.
-- AppNavigator: điều hướng giữa các màn hình.
-- api.js: giao tiếp với Backend.
-- theme.js: cấu hình giao diện.
+- ThemeContext: quản lý chế độ giao diện.
+- AppNavigator: điều hướng các màn hình Reader.
+- AdminNavigator: điều hướng các màn hình Admin.
+- LibrarianNavigator: điều hướng các màn hình Librarian.
+- RoleAccessScreen: xử lý trường hợp vai trò không được hỗ trợ.
+- Các file trong `services`: giao tiếp với Backend và xử lý dữ liệu ứng dụng.
+- `constants/theme.js`: cấu hình màu sắc và giao diện.
 
-Ứng dụng lưu phiên đăng nhập và JWT bằng expo-secure-store (mã hóa bằng Android Keystore). Khi chạy Expo Web, do SecureStore không hỗ trợ nên dùng AsyncStorage. Khi mất kết nối mạng, lớp `apiRequest` trả thông báo tiếng Việt thay vì lỗi hệ thống. Ứng dụng đặt thông báo cục bộ nhắc hạn trả sách lúc 8:00 trước hạn 1 ngày và đúng ngày hạn cho các phiếu đang mượn.
+Ứng dụng lưu phiên đăng nhập và JWT bằng `expo-secure-store` trên Android/iOS. Khi chạy Expo Web, do SecureStore không hỗ trợ nên dùng AsyncStorage làm phương án thay thế. Reading List và Favorites của Reader được lưu cục bộ bằng AsyncStorage.
 
-Mobile đã được chạy và kiểm thử trên Expo Web. Ứng dụng Android đã được build thành công bằng Expo EAS với định dạng APK, profile preview, Android Application ID `com.voduyanh.mobile`. APK đã được cài đặt và kiểm thử trên thiết bị Android thật, bao gồm đăng nhập tài khoản Reader và kiểm tra khả năng xử lý khi mất kết nối mạng.
+Khi mất kết nối mạng, lớp `apiRequest` trả thông báo tiếng Việt thay vì lỗi hệ thống.
+
+Ứng dụng đặt thông báo cục bộ nhắc hạn trả sách lúc 8:00 trước hạn 1 ngày và đúng ngày hạn cho các phiếu đang mượn. Tính năng thông báo sử dụng trên Android/iOS, không hỗ trợ Expo Web.
+
+Mobile đã được chạy và kiểm thử trên Expo Web. Ứng dụng Android đã được build thành công bằng Expo EAS với định dạng APK, profile preview, Android Application ID `com.voduyanh.mobile`. APK EAS mới nhất đã build thành công; việc cài đặt và kiểm thử APK mới nhất trên thiết bị Android thật đang chờ thực hiện.
 
 ## 6. Quy trình nghiệp vụ
 
@@ -117,6 +156,7 @@ Mobile đã được chạy và kiểm thử trên Expo Web. Ứng dụng Androi
 3. Backend kiểm tra tài khoản và mật khẩu.
 4. Backend trả về JWT và thông tin người dùng.
 5. Ứng dụng lưu thông tin phiên đăng nhập và sử dụng JWT khi gọi API.
+6. Mobile điều hướng người dùng đến giao diện tương ứng với vai trò.
 
 ### 6.2. Quản lý sách
 
@@ -294,6 +334,8 @@ Website và Mobile đều giao tiếp với Backend thông qua REST API.
 +----------------------+       +----------------------+
 |       WEBSITE        |       |        MOBILE        |
 | HTML / CSS / JS      |       | React Native / Expo  |
+| Admin / Librarian    |       | Admin / Librarian /  |
+|                      |       | Reader               |
 +----------+-----------+       +----------+-----------+
            |                              |
            +--------------+---------------+
@@ -329,7 +371,7 @@ Website và Mobile đều giao tiếp với Backend thông qua REST API.
 - Routes: khai báo các API.
 - Middleware: xác thực JWT và kiểm tra quyền.
 - Config: cấu hình kết nối MongoDB.
-- Scripts: công cụ khởi tạo tài khoản quản trị.
+- Scripts: công cụ hỗ trợ quản trị và khởi tạo dữ liệu.
 
 ### 8.3. Xác thực và bảo mật
 
@@ -668,19 +710,8 @@ FinalExam/
 │
 ├── backend/
 │   ├── config/
-│   │   └── db.js
 │   ├── controllers/
-│   │   ├── authController.js
-│   │   ├── bookController.js
-│   │   ├── bookCopyController.js
-│   │   ├── borrowRecordController.js
-│   │   ├── dashboardController.js
-│   │   ├── renewalController.js
-│   │   ├── reservationController.js
-│   │   └── userController.js
 │   ├── middleware/
-│   │   ├── authMiddleware.js
-│   │   └── roleMiddleware.js
 │   ├── models/
 │   │   ├── Book.js
 │   │   ├── BookCopy.js
@@ -695,16 +726,15 @@ FinalExam/
 │
 ├── mobile/
 │   ├── components/
+│   ├── constants/
 │   ├── context/
 │   ├── navigation/
 │   ├── screens/
 │   ├── services/
-│   ├── theme/
 │   ├── App.js
 │   └── package.json
 │
 ├── website/
-│   ├── assets/
 │   ├── css/
 │   ├── js/
 │   ├── pages/
@@ -787,9 +817,13 @@ npx expo start --web
 
 Mở địa chỉ Local được Expo hiển thị trong CMD.
 
-Chạy trên Android thật hoặc máy ảo: đổi `localhost` thành IP LAN của máy tính chạy Backend (ví dụ `http://192.168.1.10:5000/api`) hoặc địa chỉ Backend đã deploy, rồi chạy `npx expo start --android`.
+Chạy trên Android thật hoặc máy ảo: đổi `localhost` thành IP LAN của máy tính chạy Backend (ví dụ `http://192.168.1.10:5000/api`) hoặc địa chỉ Backend đã deploy, rồi chạy:
 
-Lưu ý: lưu token mã hóa (expo-secure-store) và thông báo nhắc hạn chỉ hoạt động trên Android/iOS, không hoạt động trên Expo Web.
+```cmd
+npx expo start --android
+```
+
+Lưu ý: lưu token bằng `expo-secure-store` và thông báo nhắc hạn chỉ hoạt động trên Android/iOS, không hoạt động trên Expo Web. Expo Web sử dụng AsyncStorage làm phương án lưu phiên thay thế.
 
 ### 11.5. Build APK
 
@@ -799,7 +833,14 @@ eas login
 eas build --platform android --profile preview
 ```
 
-Profile `preview` và `production` trong `mobile/eas.json` đã cấu hình sẵn `EXPO_PUBLIC_API_URL` trỏ tới Backend đã deploy, vì file `mobile/.env` không được đưa lên EAS. Giá trị mặc định trong `mobile/services/api.js` cũng là địa chỉ Backend đã deploy, không phải `localhost`.
+Profile `preview` và `production` trong `mobile/eas.json` đã cấu hình sẵn `EXPO_PUBLIC_API_URL` trỏ tới Backend đã deploy, vì file `mobile/.env` không được đưa lên EAS.
+
+Thông tin APK EAS mới nhất:
+
+- EAS Build ID: `fed6c58f-a578-47e4-b1c7-d4e1d183ad25`
+- Android Application ID: `com.voduyanh.mobile`
+- Build: thành công.
+- Trạng thái cài đặt và kiểm thử trên thiết bị Android thật: đang chờ thực hiện.
 
 ## 12. Kiểm thử hệ thống
 
@@ -831,20 +872,28 @@ Các nội dung đã được kiểm tra trong quá trình phát triển:
 
 ### 12.3. Mobile
 
-- Đăng nhập tài khoản Reader.
-- Hiển thị trang chủ.
+Các chức năng đã được xây dựng:
+
+- Đăng nhập và điều hướng theo vai trò.
+- Hiển thị giao diện tương ứng với Admin, Librarian và Reader.
 - Tìm kiếm sách từ Backend.
 - Xem chi tiết sách.
 - Gửi và hủy yêu cầu đặt trước.
 - Theo dõi phiếu mượn.
 - Gửi yêu cầu gia hạn.
 - Xem thông tin cá nhân.
+- Quản lý Reading List và Favorites.
 - Kiểm tra dữ liệu trả về từ API.
 
-Kiểm thử trên thiết bị Android thật (APK build từ profile `preview`):
+Mobile đã được chạy và kiểm thử trên Expo Web.
 
-- Cài APK và đăng nhập bằng tài khoản Reader; tài khoản không phải Reader bị từ chối với thông báo "Ứng dụng chỉ dành cho tài khoản độc giả".
-- Ngắt wifi rồi thao tác: ứng dụng hiện thông báo "Không thể kết nối đến máy chủ" và không bị thoát; bật lại mạng, tải lại thì dữ liệu hiển thị bình thường.
+Kiểm thử trên thiết bị Android thật bằng phiên bản APK trước đây:
+
+- Cài APK và đăng nhập bằng tài khoản Reader.
+- Ở phiên bản trước, tài khoản không phải Reader bị từ chối với thông báo "Ứng dụng chỉ dành cho tài khoản độc giả".
+- Ngắt Wi-Fi rồi thao tác: ứng dụng hiện thông báo "Không thể kết nối đến máy chủ" và không bị thoát; bật lại mạng, tải lại thì dữ liệu hiển thị bình thường.
+
+Lưu ý: các kết quả kiểm thử Android trên thuộc phiên bản APK trước. APK EAS mới nhất đã build thành công nhưng chưa được cài đặt và kiểm thử trên thiết bị Android thật.
 
 ### 12.4. Kiểm tra tích hợp
 
@@ -861,7 +910,11 @@ File `Library Service API.postman_collection.json` nằm ở thư mục gốc re
 - Các request Login tự lưu token (`token`, `adminToken`, `reader2Token`); các request Create tự lưu ID (`bookId`, `copyId`, `readerId`, `recordId`, `reservationId`) để dùng cho Update, Delete, Return phía sau.
 - `Create Book Copy` dùng mã bản sao động `DEMENT-TEST-{{$timestamp}}` và xóa lại ở `Delete Test Book Copy` (`DELETE /api/book-copies/:id`); `Get Book Copies Admin` tự động chọn bản sao `available` cho `Create Borrow Record`.
 - Biến `foreignRecordId` trỏ tới phiếu mượn của tài khoản khác Reader 1 (Reader 2) để kiểm tra `403` cho `Reader Access Other Borrow Record`, còn `Reader 2 Access Reader 1 Borrow Record` kiểm tra `403` trên `demoRecordId` (phiếu mượn của Reader 1).
-- Chạy bằng Collection Runner từ trên xuống hoặc bằng lệnh: `npx newman run "Library Service API.postman_collection.json" --env-var "baseUrl=http://localhost:5000/api" --env-var "adminPassword=<ADMIN_PASSWORD>"`.
+- Chạy bằng Collection Runner từ trên xuống hoặc bằng lệnh:
+
+```cmd
+npx newman run "Library Service API.postman_collection.json" --env-var "baseUrl=http://localhost:5000/api" --env-var "adminPassword=<ADMIN_PASSWORD>"
+```
 
 ## 13. Trạng thái bàn giao
 
@@ -872,25 +925,25 @@ File `Library Service API.postman_collection.json` nằm ở thư mục gốc re
 | REST API | Đã xây dựng 27 endpoint |
 | MongoDB Atlas | Đã kết nối và đồng bộ dữ liệu |
 | Website | Đã xây dựng và triển khai HTTPS |
-| Mobile React Native | Đã xây dựng |
+| Mobile React Native | Đã xây dựng các giao diện theo vai trò Admin, Librarian và Reader |
 | Kiểm thử Expo Web | Đã thực hiện |
 | Kiểm thử tích hợp Website và Mobile | Đã thực hiện |
 | Kiểm thử chức năng gia hạn | Đã thực hiện |
 | README.md | Đã cập nhật |
-| DOC.md | Đã hoàn thiện nội dung |
+| DOC.md | Đã cập nhật |
 | Postman Collection | Đã bổ sung, có biến collection và test script |
 | Ảnh chụp màn hình minh chứng | Đã bổ sung |
-| APK Android | Đã build, cài đặt và kiểm thử trên thiết bị Android thật (đăng nhập Reader, báo lỗi khi mất mạng) |
-| Thông báo nhắc hạn trả sách | Đã xây dựng (thông báo cục bộ, đặt lịch khi mở màn hình Sách đang mượn) |
-| Lưu token trên Android | Dùng expo-secure-store |
+| APK Android | APK EAS mới nhất đã build thành công; đang chờ cài đặt và kiểm thử trên thiết bị Android thật. Phiên bản APK trước đã được cài đặt và kiểm thử. |
+| Thông báo nhắc hạn trả sách | Đã xây dựng thông báo cục bộ, đặt lịch khi mở màn hình Sách đang mượn |
+| Lưu token trên Android/iOS | Sử dụng expo-secure-store |
 | Deploy HTTPS | Đã triển khai Backend và Website |
 
 ### 13.1. Địa chỉ triển khai
 
 - Backend API: https://library-service-api-i422.onrender.com/api
 - Website Admin: https://library-service-api-i422.onrender.com/website/
-- Android APK (mở trên điện thoại Android, bấm Install): https://expo.dev/accounts/voduyanh/projects/mobile/builds/f9bf158c-696c-46b9-a1da-e94b3ac7e7a1
-- Expo EAS Build: https://expo.dev/accounts/voduyanh/projects/mobile/builds/f9bf158c-696c-46b9-a1da-e94b3ac7e7a1
+- Android APK mới nhất: https://expo.dev/accounts/voduyanh/projects/mobile/builds/fed6c58f-a578-47e4-b1c7-d4e1d183ad25
+- Expo EAS Build: https://expo.dev/accounts/voduyanh/projects/mobile/builds/fed6c58f-a578-47e4-b1c7-d4e1d183ad25
 - Android Application ID: `com.voduyanh.mobile`
 
 ## 14. Kết luận
@@ -899,4 +952,4 @@ Library Service xây dựng hệ thống quản lý thư viện gồm Backend, W
 
 Các thành phần sử dụng chung REST API, có xác thực JWT và phân quyền theo vai trò. Hệ thống hỗ trợ quản lý sách, bản sao, người dùng, mượn trả, đặt trước và gia hạn.
 
-Dự án đã hoàn thành các chức năng chính và được kiểm thử trong môi trường phát triển cũng như môi trường triển khai thực tế. Backend và Website đã được triển khai qua HTTPS, ứng dụng Android đã được build thành công dưới dạng APK. Các chức năng tích hợp giữa Website, Mobile, REST API và MongoDB Atlas đã được kiểm thử. APK đã được cài đặt và kiểm thử trên thiết bị Android: đăng nhập tài khoản Reader, gọi API qua HTTPS và xử lý lỗi khi mất kết nối mạng.
+Dự án đã hoàn thành các chức năng chính. Backend và Website đã được triển khai qua HTTPS. Các chức năng tích hợp giữa Website, Mobile, REST API và MongoDB Atlas đã được kiểm thử. Mobile đã được chạy trên Expo Web; phiên bản APK Android trước đây đã được cài đặt và kiểm thử trên thiết bị thật. APK EAS mới nhất đã build thành công, đang chờ cài đặt và kiểm thử trên thiết bị Android thật.
