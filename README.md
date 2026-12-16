@@ -5,7 +5,7 @@ Bài tập dự án cuối môn: Website, ứng dụng Android và Backend REST 
 ## 1. Thông tin sinh viên
 
 - **Họ và tên:** Võ Duy Anh
-- **Lớp:** CNTT18A04
+- **Lớp:** CNTT18A
 - **Mã số sinh viên:** CDCNTT18A04
 - **Đề tài:** 26. Library Service – Thư viện
 
