@@ -387,7 +387,7 @@ Các bước dùng để trình diễn khi bảo vệ, với tài khoản ở m�
 | 1 | Đăng nhập theo vai trò | Website: đăng nhập Admin hoặc Librarian. Android: đăng nhập tài khoản Admin, Librarian hoặc Reader tương ứng. | Đăng nhập thành công và điều hướng đến giao diện đúng với vai trò, quyền truy cập tương ứng. |
 | 2 | Đồng bộ dữ liệu sách | Website: thêm một cuốn sách mới. Android: tải lại danh sách sách. | Android hiển thị sách vừa thêm thông qua Backend dùng chung. |
 | 3 | Đồng bộ đặt trước | Android: Reader đặt trước một cuốn sách rồi hủy đặt trước. Website: tải lại trang Đặt trước. | Website phản ánh trạng thái mới từ Backend. |
-| 4 | Gửi yêu cầu thiếu dữ liệu hoặc sai ID | Postman: gọi `POST /api/books` thiếu trường bắt buộc, và `GET /api/books/<ID sai>`. | API trả mã lỗi (400, 404) và thông báo phù hợp. |
+| 4 | Gửi yêu cầu thiếu dữ liệu hoặc sai ID | Postman: gọi `POST /api/books` thiếu trường bắt buộc, và `GET /api/books/invalid-id`. | API trả mã lỗi (400, 404) và thông báo phù hợp. |
 | 5 | Truy cập dữ liệu của tài khoản khác | Postman: dùng token Reader 2 xem phiếu mượn hoặc đặt trước của Reader. | Backend từ chối (403) hoặc không trả dữ liệu của tài khoản khác. |
 | 6 | Ngắt kết nối mạng trên Android | Android: tắt Wi-Fi và dữ liệu di động rồi tải lại màn hình. | Ứng dụng hiện thông báo "Không thể kết nối đến máy chủ", không bị thoát; bật lại mạng thì tải lại bình thường. |
 
