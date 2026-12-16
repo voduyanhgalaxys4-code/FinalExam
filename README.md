@@ -346,7 +346,7 @@ Website dành cho `admin` và `librarian`. Ứng dụng Android hỗ trợ `admi
 
 ## 12. Danh sách API
 
-Tổng cộng 25 API (tính theo cặp phương thức và đường dẫn). Mô tả chi tiết dữ liệu request, response và mã lỗi xem trong [DOC.md](DOC.md). "Đăng nhập" nghĩa là chỉ cần có token hợp lệ.
+Tổng cộng 27 API (tính theo cặp phương thức và đường dẫn). Mô tả chi tiết dữ liệu request, response và mã lỗi xem trong [DOC.md](DOC.md). "Đăng nhập" nghĩa là chỉ cần có token hợp lệ.
 
 | Phương thức | Đường dẫn | Chức năng | Quyền |
 |---|---|---|---|
